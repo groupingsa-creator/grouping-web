@@ -1,0 +1,368 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8:#D9E8F5;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
+
+
+.ShowService{
+    margin-top: 40px;
+    height: 265px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $color1;
+    background-image: url('../assets/groupinLogo2.svg');
+    background-size: cover;
+    background-position: 0 0;
+    animation: moveBackground 10s linear infinite;
+    @include respond-to(xs) {
+        height: auto;
+    }
+
+    @include respond-to(sm) {
+        height: auto;        
+    }
+    &_inside{
+        width: 80%;
+        max-width: 1366px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        margin-top: 20px;
+        a{
+            text-decoration: none;
+        }
+        &1{
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            width: 100%;
+            span{
+                font-size: 17px;
+                color: white;
+                font-weight: 900;
+                margin-left: 10px;
+                margin-top: 3px;
+            }
+        }
+        &2{
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            width: 100%;
+            padding-left: 40px;
+            padding-right: 40px;
+            margin-top: 10px;
+            @include respond-to(xs) {
+                padding: 0;
+                margin-bottom: 10px;
+                justify-content: center;
+            }
+
+            @include respond-to(sm) {
+                padding: 0;
+                margin-bottom: 10px;
+                justify-content: center;
+            }
+            span{
+                font-size: 21px;
+                color: white;
+                font-weight: 900;
+                @include respond-to(xs) {
+                    font-size: 12px;
+                    color: #f25c05 !important;
+                }
+
+                @include respond-to(sm) {
+                    font-size: 12px;
+                    color: #f25c05 !important;
+                }
+            }
+            &_marg{
+                margin-left: 5px;
+            }
+            
+        }
+        &3{
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            width: 100%;
+            padding-left: 40px;
+            padding-right: 40px;
+            margin-top: 20px;
+            @include respond-to(xs) {
+                flex-direction: column;
+                margin-top: 30px;
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+            @include respond-to(sm) {
+                flex-direction: column;
+                margin-top: 30px;
+                padding-left: 0;
+                padding-right: 0;        
+            }
+            &_service{
+                background: $color8;
+                color: $color1;
+                width: 195px;
+                height: 58px;
+                margin-right: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: $radius2;
+                cursor: pointer;
+                @include respond-to(xs) {
+                    margin-bottom: 10px;
+                    width: 157px;
+                }
+
+                @include respond-to(sm) {
+                    margin-bottom: 10px;
+                    width: 157px;
+                }
+                img{
+                    height: 14px;
+                    margin-right: 5px;
+                }
+                span{
+                    font-size: 16px;
+                }
+                li{
+                    cursor: pointer;
+                }
+            }
+            &_form{
+                &_kilos, &_conteneur{
+                    display: flex;
+                    @include respond-to(xs) {
+                        flex-wrap: wrap;
+                        align-items: center;
+                        justify-content: center;
+                    }
+
+                    @include respond-to(sm) {
+                        flex-wrap: wrap;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                }
+                input{
+                    width: 195px;
+                    height: 58px;
+                    color: white;
+                    border-color: white !important;
+                }
+                select{
+                    width: 195px;
+                    margin-right: 10px;
+                    color: white;
+                    font-weight: 900;
+                    background: transparent !important;
+                    option{
+                        color: $color1;
+                    }
+                    @include respond-to(xs) {
+                        width: 157px;
+                        margin-top: 10px;
+                    }
+
+                    @include respond-to(sm) {
+                        width: 157px;
+                    }
+                }
+                label::after, label{
+                    background: transparent !important;
+                    color: white !important;
+                }
+                .MuiInputBase-root{
+                    width: 195px;
+                    height: 58px;
+                    margin-right: 10px;
+                    background: transparent;
+                    @include respond-to(xs) {
+                        width: 157px;
+                    }
+
+                    @include respond-to(sm) {
+                        width: 157px;
+                    }
+                }
+                fieldset{
+                    border-color: white;
+                    color: white;
+                    &:hover{
+                        border-color: white !important;
+                    }
+                }
+                .MuiInputLabel-outlined{
+                    color: white;
+                    &.Mui-focused{
+                        color: white;
+                    }
+                }
+                .MuiSvgIcon-root{
+                    color: white;
+                }
+                .btn{
+                    color: $color1;
+                    background: white;
+                    font-size: 21px;
+                    width: 195px;
+                    @include respond-to(xs) {
+                        display: none;
+                    }
+
+                    @include respond-to(sm) {
+                        display: none;
+                    }
+                }
+            }
+        }
+        @include respond-to(xs) {
+            flex-direction: column-reverse;
+            margin-top: 70px;
+        }
+
+        @include respond-to(sm) {
+            flex-direction: column-reverse;
+            margin-top: 70px;        
+        }
+    }
+    @include respond-to(xs) {
+        margin-top: 0;
+    }
+
+    @include respond-to(sm) {
+        margin-top: 0;        
+    }
+}
+.ShowResult{
+    padding-top: 70px;
+    padding-bottom: 70px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    background: $color2;
+    &_inside{
+        width: 100%;
+        max-width: 1366px;
+        display: flex;
+        padding-left: 20px;
+        padding-right: 20px;
+        &_left{
+            width: calc(100% - 360px);
+            
+            @include respond-to(xs) {
+                width: 100%;
+            }
+
+            @include respond-to(sm) {
+                width: 100%;        
+            }
+        }
+        &_right{
+            width: 360px;
+            
+            @include respond-to(xs) {
+                display: none;
+            }
+
+            @include respond-to(sm) {
+                display: none;        
+            }
+            h3{
+                display: flex;
+                align-items: center;
+                font-size: 32px;
+                font-weight: 900;
+                color: $color1;
+                img{
+                    height: 27px;
+                    margin-right: 10px;
+                }
+            }
+            &_map{
+                height: 600px;
+                border-radius: $radius;
+                overflow: hidden;
+                width: inherit;
+                #map{
+                    height: 600px !important;
+                }
+            }
+        }
+    }
+    .inside_content_ul{
+        padding-top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 0;
+        &_alert{
+            color: #f25c05 !important;
+        }
+    }
+    .inside_content_li{
+        margin-left: 0;
+        margin-right: 10px;
+        // &:first-child{
+        //     margin-left: 0;
+        // }
+    }
+}
+
+
+@keyframes moveBackground {
+    0% {
+      background-position: 0 0;
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      background-position: 0 100%;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+    }
+  }

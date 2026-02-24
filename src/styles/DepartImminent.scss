@@ -1,0 +1,648 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+   @if $breakpoint == xs {
+      @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+   } @else if $breakpoint == sm {
+      @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == md {
+      @media (min-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == lg {
+      @media (min-width: $breakpoint-lg) { @content; }
+   } @else if $breakpoint == xl {
+      @media (min-width: $breakpoint-xl) { @content; }
+   } @else if $breakpoint == xxl {
+      @media (min-width: $breakpoint-xxl) { @content; }
+   }
+}
+
+.DepartImminent{
+    padding-top: 20px;
+    padding-bottom: 50px;
+    width:100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    .inside{
+        width: 80%;
+        max-width: 1366px;
+        @include respond-to(xs) {
+            width: 90%;
+        }
+    
+        @include respond-to(sm) {
+            width: 90%;
+        }
+        &_head{
+            display: flex;
+            justify-content: space-between;
+            align-items: last baseline;
+            span.title{
+                font-size: 30px;
+                color: $color1;
+                font-weight: 700;
+                @include respond-to(xs) {
+                    font-size: 15px;
+                }
+            
+                @include respond-to(sm) {
+                    font-size: 15px;
+                }
+            
+                @include respond-to(md) {
+                }
+            
+                @include respond-to(lg) {
+                }
+            
+                @include respond-to(xl) {
+                }
+            }
+            img{
+                height: 22px;
+                margin-right: 10px;
+            }
+            .filter{
+                width: 200px;
+                color: $color1 !important;
+                font-size: 18px;
+                font-weight: 900;
+                cursor: pointer;
+                display: flex;
+                justify-content: space-between;
+                @include respond-to(xs) {
+                    font-size: 15px;
+                    width: 145px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+            
+                @include respond-to(sm) {
+                    font-size: 15px;
+                    width: 200px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+            }
+        }
+        &_content{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            @include respond-to(xs) {
+                flex-wrap: wrap;
+            }
+        
+            @include respond-to(sm) {
+                flex-wrap: wrap;
+            }
+            &_left{
+                width: calc(50% - 10px);
+                height: auto;
+                border-radius: $radius;
+                overflow: hidden;
+                @include respond-to(xs) {
+                    width: 100%;
+                }
+            
+                @include respond-to(sm) {
+                    width: 100%;
+                }
+                &_in{
+                    height: 450px;
+                    width: 100%;
+                    padding-top: 13px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    // background: url('../assets/departImmin1.webp');
+                    // background-size: cover;
+                    &_container{
+                        background: url('../assets/GSEZ-Port.webp');
+                        background-size: cover;
+                    }
+                    &_kilo{
+                        background: url('../assets/departImmin1.webp');
+                        background-size: cover;
+                    }
+                    &1{
+                        .dateDepart{
+                            background: white;
+                            width: 350px;
+                            height: 37px;
+                            min-width: 330px;
+                            padding-left: 5px;
+                            padding-right: 2px;
+                            border-radius: $radius2;
+                            display: flex;
+                            align-items: center;
+                            @include respond-to(xs) {
+                                width: auto;
+                                max-width: 100%;
+                                min-width: unset;
+                            }
+                            @include respond-to(sm) {
+                                width: auto;
+                                max-width: 100%;
+                                min-width: unset;
+                            }
+                            img{
+                                margin-right: 5px;
+                                height: 22px;
+                                @include respond-to(xs) {
+                                    height: 20px;
+                                }
+                                @include respond-to(sm) {
+                                    height: 20px;
+                                }
+                            }
+                            span{
+                                font-size: 18px;
+                                font-weight: 900;
+                                color: $color1;
+                                @include respond-to(xs) {
+                                    font-size: 14px;
+                                }
+                                @include respond-to(sm) {
+                                    font-size: 14px;
+                                }
+                            }
+                            &_D{
+                                margin-left: 4px;
+                            }
+                        }
+
+                    }
+                    &Kilo{
+                        padding-top: 10px;
+                        display: flex;
+                        &_item{
+                            width: 188px;
+                            height: 33px;
+                            background: $color1;
+                            color: white;
+                            font-weight: 900;
+                            border-radius: $radius2;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 16px;
+                            @include respond-to(xs) {
+                                font-size: 14px;
+                            }
+                        
+                            @include respond-to(sm) {
+                                font-size: 14px;
+                            }
+                            &-dI{
+                                background: $color;
+                                margin-left: 10px;
+                            }
+                            .kilo_number{
+                                margin-right: 3px !important;
+                            }
+
+                        }
+                    }
+                    &2{
+                        margin-top: 200px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        
+                        @include respond-to(xs) {
+                            margin-top: 173px;
+                        }
+                    
+                        @include respond-to(sm) {
+                            margin-top: 173px;
+                        }
+                        .departArrivee{
+                            height: 80px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-around;
+                            width: 418px;
+                            &1{
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                flex-direction: column;
+                                color: white;
+                                height: 78px;
+                                &_ville{
+                                    font-size: 32px;
+                                    font-weight: 900;
+                                    line-height: 30px;
+                                    @include respond-to(xs) {
+                                        font-size: 20px;
+                                    }
+                                
+                                    @include respond-to(sm) {
+                                        font-size: 20px;
+                                    }
+                                }
+                                &_trans{
+                                    font-size: 10px;
+                                    font-weight: 500;
+                                }
+                            }
+                            &2{
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-around;
+                                height: 81px;
+                                width: 215px;
+                                @include respond-to(xs) {  
+                                    width: 110px;
+                                }
+                                @include respond-to(sm) {  
+                                    width: 110px;
+                                }
+                                &_spin1{
+                                    width: 14px;
+                                    height: 14px;
+                                    border-radius: 50%;
+                                    background: $color5;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    @include respond-to(xs) {  
+                                        width: 8px;
+                                        height: 8px;
+                                    }
+                                    @include respond-to(sm) {  
+                                        width: 8px;
+                                        height: 8px;
+                                    }
+                                    &_in{
+                                        width: 8px;
+                                        height: 8px;
+                                        border-radius: 50%;
+                                        background: $color4;
+                                        @include respond-to(xs) {  
+                                            width: 4px;
+                                            height: 4px;
+                                        }
+                                        @include respond-to(sm) {  
+                                            width: 4px;
+                                            height: 4px;
+                                        }
+                                    }
+                                }
+                                &_tiret{
+                                    color: white;
+                                    font-weight: 900;
+                                    font-size: 17px;
+                                    @include respond-to(xs) {  
+                                        font-size: 7px;
+                                    }
+                                    @include respond-to(sm) {  
+                                        font-size: 7px;
+                                    }
+                                }
+                                &_vect{
+                                    height: 76px;
+                                    width: 76px;
+                                    border-radius: 50%;
+                                    background: white;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    @include respond-to(xs) {  
+                                        height: 36px;
+                                        width: 36px;
+                                    }
+                                
+                                    @include respond-to(sm) {  
+                                        height: 36px;
+                                        width: 36px;
+                                    }
+                                    img{
+                                        height: 19.33px;
+                                        @include respond-to(xs) {
+                                            height: 11.61px;
+                                        }
+                                    
+                                        @include respond-to(sm) {
+                                            height: 11.61px;
+                                        }
+                                    }
+                                }
+                                &_spin2{
+                                    width: 14px;
+                                    height: 14px;
+                                    border-radius: 50%;
+                                    background: $color6;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    @include respond-to(xs) {  
+                                        width: 8px;
+                                        height: 8px;
+                                    }
+                                    @include respond-to(sm) {  
+                                        width: 8px;
+                                        height: 8px;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    &4{
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        margin-top: 30px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        @include respond-to(xs) {
+                            flex-wrap: wrap;
+                        }
+                    
+                        @include respond-to(sm) {
+                            flex-wrap: wrap;
+                        }
+                        &_compagnie{
+                            width: 100px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            span{
+                                padding-top: 5px;
+                                font-size: 12px;
+                                color: $color3;
+                                font-weight: 900;
+                            }
+                            img{
+                                width: 28px;
+                            }
+                        }
+                        &_dateVu{
+                            padding-top: 5px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-size: 12px;
+                            width: 230px;
+                            color: white;
+                            .point{
+                                font-size: 5px;
+                                color: white;
+                            }
+                        }
+                    }
+                }
+            }
+            &_right{
+                height: 450px;
+                width: 50%;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                @include respond-to(xs) {
+                    display: none;
+                }
+            
+                @include respond-to(sm) {
+                    width: calc(100% - 10px);
+                    margin-top: 10px;
+                }
+                &_in{
+                    padding-top: 13px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    width: calc(50% - 5px);
+                    height: 220px;
+                    border-radius: $radius;
+                    overflow: hidden;
+                    &-a{
+                        background: url('../assets/departImmin2.webp');
+                        background-size: cover;
+                        &2{
+                            background: url('../assets/GSEZ-Port2.webp');
+                            background-size: cover;
+                        }
+                    }
+                    &-b{
+                        background: url('../assets/departImmin3.webp');
+                        background-size: cover;
+                        &2{
+                            background: url('../assets/GSEZ-Port.webp');
+                            background-size: cover;
+                        }
+                    }
+                    &-c{
+                        margin-top: 10px;
+                        background: url('../assets/departImmin4.webp');
+                        background-size: cover;
+                        &2{
+                            background: url('../assets/GSEZ-Port3.webp');
+                            background-size: cover;
+                        }
+                    }
+                    &-d{
+                        margin-top: 10px;
+                        background: url('../assets/departImmin1.webp');
+                        background-size: cover;
+                        &2{
+                            background: url('../assets/GSEZ-Port4.webp');
+                            background-size: cover;
+                        }
+                    }
+
+
+                    &1{
+                        .dateDepart{
+                            background: white;
+                            max-width: 195px;
+                            height: 17px;
+                            min-width: 168px;
+                            padding-left: 5px;
+                            padding-right: 2px;
+                            border-radius: $radius2;
+                            display: flex;
+                            align-items: center;
+                            img{
+                                margin-right: 5px;
+                                height: 11px;
+                            }
+                            span{
+                                padding-top: 3px;
+                                font-size: 10px;
+                                font-weight: 900;
+                                color: $color1;
+                            }
+                            &_D{
+                                margin-left: 4px;
+                            }
+                        }
+
+                    }
+                    &Kilo{
+                        padding-top: 10px;
+                        display: flex;
+                        &_item{
+                            width: 88px;
+                            height: 16px;
+                            background: $color1;
+                            color: white;
+                            font-weight: 900;
+                            border-radius: $radius2;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            padding-top: 2px;
+                            font-size: 10px;
+                            &-dI{
+                                background: $color;
+                                margin-left: 10px;
+                            }
+                            .kilo_number{
+                                margin-right: 2px !important;
+                            }
+
+                        }
+                    }
+                    &2{
+                        margin-top: 80px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        .departArrivee{
+                            height: 36px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-around;
+                            width: 220px;
+                            &1{
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                flex-direction: column;
+                                color: white;
+                                height: 22px;
+                                &_ville{
+                                    font-size: 16px;
+                                    font-weight: 900;
+                                    line-height: 15px;
+                                }
+                                &_trans{
+                                    font-size: 10px;
+                                    font-weight: 500;
+                                }
+                            }
+                            &2{
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-around;
+                                height: 36px;
+                                width: 101px;
+                                &_spin1{
+                                    width: 7px;
+                                    height: 7px;
+                                    border-radius: 50%;
+                                    background: $color5;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    &_in{
+                                        width: 4px;
+                                        height: 4px;
+                                        border-radius: 50%;
+                                        background: $color4;
+                                    }
+                                }
+                                &_tiret{
+                                    color: white;
+                                    font-weight: 900;
+                                    font-size: 5px;
+                                    margin-top: 3px;
+                                }
+                                &_vect{
+                                    height: 36px;
+                                    width: 36px;
+                                    border-radius: 50%;
+                                    background: white;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    img{
+                                        height: 8.97px;
+                                    }
+                                }
+                                &_spin2{
+                                    width: 7px;
+                                    height: 7px;
+                                    border-radius: 50%;
+                                    background: $color6;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                }
+                            }
+                        }
+                    }
+                    &4{
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        margin-top: 20px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        &_compagnie{
+                            width: 70px;
+                            display: flex;
+                            align-items: center;
+                            // justify-content: space-between;
+                            span{
+                                padding-top: 5px;
+                                font-size: 8px;
+                                color: white;
+                                font-weight: 900;
+                                margin-left: 5px;
+                            }
+                            img{
+                                width: 12.92px;
+                            }
+                        }
+                        &_dateVu{
+                            padding-top: 5px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-size: 10px;
+                            width: 140px;
+                            color: white;
+                            .point{
+                                font-size: 3px;
+                                color: white;
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}

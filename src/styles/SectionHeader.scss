@@ -1,0 +1,251 @@
+$extraLight: 600;
+$thin : 100;
+$semiBold  : 900;
+$light : 300;
+$black : 200;
+$color1 : #033E8C !important;
+$color2 :  #D9E8F5 !important;
+$shadow : 0 0 5px #00000080;
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+   @if $breakpoint == xs {
+      @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+   } @else if $breakpoint == sm {
+      @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == md {
+      @media (min-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == lg {
+      @media (min-width: $breakpoint-lg) { @content; }
+   } @else if $breakpoint == xl {
+      @media (min-width: $breakpoint-xl) { @content; }
+   } @else if $breakpoint == xxl {
+      @media (min-width: $breakpoint-xxl) { @content; }
+   }
+}
+
+.subHeader{
+    height: 550px;
+    padding-top: 90px;
+    width: 100%;
+    background: url("../assets/background1.webp") !important;
+    // max-width: 1366px;
+    display: flex;
+    align-items: center;
+    // padding-left: 30px;
+    // padding-right: 30px;
+    background-size: cover !important;
+    justify-content: space-around;
+    @include respond-to(xs) {
+        background-position: top right !important;
+        flex-wrap: wrap;
+        height: 400px;
+    }
+
+    @include respond-to(sm) {
+        background-position: top right !important;
+        flex-wrap: wrap;
+        height: 400px;
+    }
+
+    @include respond-to(md) {
+    }
+
+    @include respond-to(lg) {
+    }
+
+    @include respond-to(xl) {
+    }
+    &_left{
+        width: 510px;
+        color: white;
+        @include respond-to(xs) {
+            width: 80%;
+            margin-top: 30px;
+            /* max-width: 310px; */
+        }
+    
+        @include respond-to(sm) {
+            width: 80%;
+            margin-top: 30px;
+            /* max-width: 400px; */
+        }
+    
+        @include respond-to(md) {
+        }
+    
+        @include respond-to(lg) {
+        }
+    
+        @include respond-to(xl) {
+        }
+        h1{
+            font-size: 70px;
+            width: 450px;
+            display: block;
+            font-weight: 900;
+            @include respond-to(xs) {
+                font-size: 35px;
+                max-width: 450px;
+                width: 100%;
+            }
+        
+            @include respond-to(sm) {
+                font-size: 40px;
+            }
+        }
+        p{
+            display: block;
+            font-size: 24px;
+            @include respond-to(xs) {
+                font-size: 15px;
+                text-align: justify;
+            }
+        
+            @include respond-to(sm) {
+                font-size: 18px;
+                text-align: justify;
+            }
+            span{
+                font-weight: $extraLight;
+            }
+        }
+    }
+    &_right{
+        width: 350px;
+        @include respond-to(xs) {
+            width: 90%;
+            box-shadow: $shadow;
+            border-radius: 10px;
+            /* max-width: 310px; */
+        }
+    
+        @include respond-to(sm) {
+            width: 80%;
+            box-shadow: $shadow;
+            border-radius: 10px;
+            /* max-width: 400px; */
+        }
+        &_inside{
+            height: auto;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            padding-bottom: 20px;
+            .nav{
+                background: $color2;
+                height: 52px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                &-item{
+                    @include respond-to(xs) {
+                        font-size: 15px !important;
+                    }
+                    @include respond-to(sm) {
+                        font-size: 15px !important;
+                    }
+                    &-left{
+                        @include respond-to(xs) {
+                            width: 40%;
+                        }
+                        @include respond-to(sm) {
+                            width: 50%;
+                        }
+                    }
+                    &-right{
+                        @include respond-to(xs) {
+                            width: 60%;
+                        }
+                        @include respond-to(sm) {
+                            width: 50%;
+                        }                        
+                    }
+                }
+                &-link{
+                    color: $color1;
+                    font-weight: $semiBold;
+                    height: 52px;
+                    @include respond-to(xs) {
+                        font-size: 15px !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                        flex-direction: column !important;
+                        width: 100%;
+                        img{
+                            height: 18px;
+                        }
+                    }
+                    @include respond-to(sm) {
+                        font-size: 15px !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        flex-direction: row !important;
+                        width: 100%;
+                        img{
+                            height: 18px;
+                        }
+                    }
+                    &.active{
+                        background: #fff;
+                    }
+                    img{
+                        margin-right: 4px;
+                        height: 14px;
+                    }
+                }
+            }
+            form{
+                margin-top: 30px;
+                padding-left: 10px;
+                padding-right: 10px;
+                .MuiFormControl-root{
+                    width: 100% !important;
+                }
+                input{
+                    color: $color1;
+                }
+                fieldset{
+                    border-color: $color2;
+                    border-width: 2px;
+                }
+                .form-floating{
+                    margin-top: 10px;
+                    label{
+                        color: #707070 !important;
+                        font-weight: 500;
+                    }
+                    &>.form-select{
+                        color: $color1;
+                        font-weight: 700;
+                    }
+                }
+                .form-select, .form-select:focus{
+                    border-color: $color2;
+                    border-width: 2px;
+                    box-shadow: none;
+                }
+                .submitSearchContainer{
+                    font-size: 20px;
+                    margin-top: 30px;
+                    width: 100%;
+                    background-color: $color1;
+                    color: #fff;
+                    .navIcon2{
+                        margin-right: 5px;
+                    }
+                }
+            }
+        }
+    }
+}

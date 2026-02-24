@@ -1,0 +1,48 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8 : #f4f8fc;
+$color9 :#c1baba;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+.ShowGoChat{
+    height: calc(100vh - 85px);
+    background-color: $color1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 85px;
+    color: #fff;
+    &_inside{
+        text-align: center;
+        color: $color2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        h1{
+            font-size: 46px;
+            font-weight: bolder;
+        }
+        span{
+            font-size: 30px;
+        }
+        button{
+            margin-top: 30px;
+            height: 51px;
+            width: 293px;
+            border: 0;
+            border-radius : $radius;
+            font-size: 24px;
+            font-weight: bold;
+            color: $color1;
+        }
+
+    }
+}

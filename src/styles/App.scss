@@ -1,0 +1,43 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8 : #f4f8fc;
+$color9 :#c1baba;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Style général pour la scrollbar
+::-webkit-scrollbar {
+    width: 10px;  // Largeur de la barre de défilement
+  }
+  
+  // Style du fond de la scrollbar
+  ::-webkit-scrollbar-track {
+    background: #d9e8f526;  // Couleur de fond
+    border-radius: 5px;  // Coins arrondis
+  }
+  
+  // Style du bouton de défilement
+  ::-webkit-scrollbar-thumb {
+    background-color: #033e8c14;  // Couleur du bouton
+    border-radius: 5px;  // Coins arrondis
+    border: 2px solid #033e8c14;  // Bordure
+  }
+  
+  // Style du bouton au survol
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: $color1;  // Couleur au survol
+  }
+  
+  // Styles spécifiques pour Firefox
+  * {
+    scrollbar-width: thin;  // Largeur fine de la scrollbar dans Firefox
+    scrollbar-color: #033e8c14 #d9e8f526 !important;  // Couleur du bouton et de la piste
+  }
+  

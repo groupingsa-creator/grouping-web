@@ -1,0 +1,254 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8:#D9E8F5;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+.inside{
+    width: 80%;
+    max-width: 1366px;
+    &_head{
+        display: flex;
+        justify-content: space-between;
+        align-items: last baseline;
+        span.title{
+            font-size: 30px;
+            color: $color1;
+            font-weight: 700;
+        }
+        img{
+            height: 22px;
+            margin-right: 10px;
+        }
+        .showAll{
+            color: $color3 !important;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+    }
+    &_content{
+        &_ul{
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            margin-top: 30px;
+            margin-bottom: 50px;
+            display: flex;
+            .slick-prev, .slick-next{
+                background: $color1;
+                box-shadow: $shadow1;
+                border-radius: 50%;
+                opacity: 1;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                &:before, &:after{
+                    font-size: 28px;
+                    opacity: 1;
+                }
+            }
+        }
+        &_li{
+            width: 300px;
+            margin-left: 20px;
+            height: auto;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            background: white;
+            box-shadow: $shadow1;
+            border-radius: $radius;
+            overflow: hidden;
+            &_img{
+                width: 300px;
+                height: 105px;
+                overflow: hidden;
+                img{
+                    width: 300px;
+
+                }
+            }
+            &_infos{
+                &1{
+                    padding-top: 13px;
+                    padding-left: 10px;
+                    .dateDepart{
+                        background: $color2;
+                        width: 245px;
+                        min-width: 190px;
+                        padding-left: 5px;
+                        padding-right: 2px;
+                        border-radius: $radius2;
+                        display: flex;
+                        img{
+                            margin-right: 5px;
+                        }
+                        span{
+                            font-size: 12px;
+                            font-weight: 900;
+                            color: $color1;
+                        }
+                        &_D{
+                            margin-left: 4px;
+                        }
+                    }
+                }
+                &Kilo{
+                    padding-left: 10px;
+                    padding-top: 10px;
+                    &_item{
+                        width: 117px;
+                        height: 18px;
+                        background: $color1;
+                        color: white;
+                        font-size: 12px;
+                        font-weight: 900;
+                        border-radius: $radius2;
+                        text-align: center;
+                        .kilo_number{
+                            margin-right: 3px !important;
+                        }
+                    }
+                }
+                &2{
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    .departArrivee{
+                        height: 80px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-around;
+                        width: 210px;
+                        &1{
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            flex-direction: column;
+                            color: $color1;
+                            height: 27px;
+                            &_ville{
+                                font-size: 15px;
+                                font-weight: 900;
+                                line-height: 15px;
+                            }
+                            &_trans{
+                                font-size: 8px;
+                                font-weight: 500;
+                            }
+                        }
+                        &2{
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-around;
+                            height: 81px;
+                            width: 110px;
+                            &_spin1{
+                                width: 8px;
+                                height: 8px;
+                                border-radius: 50%;
+                                background: $color5;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                &_in{
+                                    width: 4px;
+                                    height: 4px;
+                                    border-radius: 50%;
+                                    background: $color4;
+                                }
+                            }
+                            &_tiret{
+                                color: $color1;
+                                font-weight: 900;
+                                font-size: 7px;
+                            }
+                            &_vect{
+                                height: 36px;
+                                width: 36px;
+                                border-radius: 50%;
+                                background: $color2;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                            &_spin2{
+                                width: 8px;
+                                height: 8px;
+                                border-radius: 50%;
+                                background: $color6;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                        }
+                    }
+                }
+                &3{
+                    width: 100%;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: end;
+                    &_plus{
+                        color: white !important;
+                        background: $color1 !important;
+                        border-radius: $radius2;
+                        border: none;
+                        font-size: 12px;
+                        font-weight: 900;
+                        letter-spacing: 1px;
+                        padding-top: 4px;
+                        padding-bottom: 4px;
+                    }
+                }
+                &4{
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    margin-top: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    &_compagnie{
+                        width: 90px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: start;
+                        span{
+                            padding-top: 5px;
+                            font-size: 10px;
+                            color: $color3;
+                            font-weight: 700;
+                            line-height: normal;
+                        }
+                        img{
+                            width: 15px;
+                            margin-right: 5px;
+                        }
+                    }
+                    &_dateVu{
+                        padding-top: 5px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        font-size: 10px;
+                        width: 170px;
+                        .point{
+                            font-size: 2px;
+                            color: $color7;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

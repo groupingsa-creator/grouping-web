@@ -1,0 +1,353 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8 : #f4f8fc;
+$color9 :#c1baba;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+.ShowPartage{
+    min-height: 492px;
+    width:100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    a{
+        text-decoration: none;
+    }
+    .goBack{
+        cursor: pointer;
+    }
+    &_inside{
+        width: 100%;
+        &_background1{
+            background: url('../assets/aero4.webp');
+            background-size: cover;
+            background-position: top;
+        }
+        &_background2{
+            background: url('../assets/GSEZ-Port4.webp');
+            background-size: cover;
+            background-position: top;
+        }
+        &_header{
+            width: 100%;
+            height: 492px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 77px;
+            &_in{
+                width: 80%;
+                max-width: 1366px;
+                &1{
+                    display: flex;
+                    align-items: center;
+                    justify-content: start;
+                    width: 100%;
+                    span{
+                        font-size: 17px;
+                        color: white;
+                        font-weight: 900;
+                        margin-left: 10px;
+                        margin-top: 3px;
+                    }
+                }
+                &2{
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-top: 40px;
+                    .dateDepart{
+                        background: white;
+                        width: 502px;
+                        height: 49px;
+                        min-width: 330px;
+                        padding-left: 5px;
+                        padding-right: 2px;
+                        border-radius: $radius2;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        img{
+                            margin-right: 5px;
+                            height: 30px;
+                        }
+                        span{
+                            font-size: 26px;
+                            font-weight: 900;
+                            color: $color1;
+                        }
+                        &_D{
+                            margin-left: 4px;
+                        }
+                    }
+                }
+                &Kilo{
+                    padding-top: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    &_item{
+                        width: 318px;
+                        height: 44px;
+                        background: $color1;
+                        color: white;
+                        font-weight: 900;
+                        border-radius: $radius2;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 31px;
+                        &-dI{
+                            background: $color;
+                            margin-left: 10px;
+                        }
+                        .kilo_number{
+                            margin-right: 3px !important;
+                        }
+                    }
+
+                }
+                &3{
+                    margin-top: 75px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    .departArrivee{
+                        height: 80px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-around;
+                        width: 571px;
+                        &1{
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            flex-direction: column;
+                            color: white;
+                            height: 78px;
+                            &_ville{
+                                font-size: 39px;
+                                font-weight: 900;
+                                line-height: 30px;
+                            }
+                            &_trans{
+                                font-size: 13px;
+                                font-weight: 500;
+                            }
+                        }
+                        &2{
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-around;
+                            height: 81px;
+                            width: 265px;
+                            &_spin1{
+                                width: 17px;
+                                height: 17px;
+                                border-radius: 50%;
+                                background: $color5;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                &_in{
+                                    width: 10px;
+                                    height: 10px;
+                                    border-radius: 50%;
+                                    background: $color4;
+                                }
+                            }
+                            &_tiret{
+                                color: white;
+                                font-weight: 900;
+                                font-size: 17px;
+                            }
+                            &_vect{
+                                height: 93px;
+                                width: 93px;
+                                border-radius: 50%;
+                                background: white;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                img{
+                                    height: 23.56px;
+                                }
+                            }
+                            &_spin2{
+                                width: 14px;
+                                height: 14px;
+                                border-radius: 50%;
+                                background: $color6;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                        }
+                    }
+
+                }
+                &4{
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    margin-top: 74px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    &_compagnie{
+                        width: auto;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        span{
+                            padding-top: 5px;
+                            font-size: 16px;
+                            color: $color3;
+                            font-weight: 900;
+                            margin-left: 10px;
+                        }
+                        img{
+                            width: 28px;
+                        }
+                    }
+                    &_dateVu{
+                        padding-top: 5px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        font-size: 16px;
+                        width: 300px;
+                        color: white;
+                        .point{
+                            font-size: 5px;
+                            color: white;
+                        }
+                    }
+                }
+            }
+        }
+        &_content{
+            width: 100%;
+            height: 430px;
+            background: $color8;
+            display: flex;
+            justify-content: center;
+            &_in{
+                margin-top: 60px;
+                width: 80%;
+                max-width: 1366px;
+                display: flex;
+                &_left{
+                    width: 50%;
+                    h3{
+                        font-size: 30px;
+                        font-weight: 900;
+                        color: $color1;
+                        &.ShowPartage_infosH3{
+                            margin-top: 30px;
+                        }
+                    }
+                    p:not(.ShowPartage_infos){
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        width: 363px;
+                        font-weight: 900;
+                    }
+                }
+                &_right{
+                    width: 50%;
+                    padding-left: 30px;
+                    h3{
+                        font-size: 30px;
+                        font-weight: 900;
+                        color: $color1;
+                        padding-left: 40px;
+                    }
+                    &1{
+                        display: flex;
+                        flex-wrap: wrap;
+                        .vr{
+                            height: 250px;
+                            width: 0.17em;
+                        }
+                        &_id{
+                            padding-left: 40px;
+                            display: flex;
+                            width: 450px;
+                            &_photo{
+                                width: 104px;
+                                height: 104px;
+                                border-radius: 8px;
+                                background-color:#fff;
+                                img{
+                                    width: 104px;
+                                    height: 104px;
+                                    border-radius: 7px;
+                                }
+                            }
+                            &_civilite{
+                                padding-left: 20px;
+                                display: flex;
+                                flex-direction: column;
+                                h4{
+                                    font-size: 29px;
+                                    margin-bottom: 0;
+                                }
+                                .mail{
+                                    color: $color9;
+                                    font-size: 19px;
+                                }
+                                .nbPartage{
+                                    color: $color;
+                                    font-weight: 900;
+                                    font-size: 16px;
+
+                                }
+                            }
+                        }
+                        &_like{
+                            font-size: 24px;
+                            svg{
+                                color: $color9 !important;
+                            }
+                        }
+                        &_chat{
+                            padding-left: 40px;
+                            .btnChat{
+                                cursor: pointer;
+                                width: 321px;
+                                height: 51px;
+                                border-radius: 7px;
+                                color: white;
+                                background: $color1;
+                                font-size: 24px;
+                                font-weight: 900;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                margin-top: -51px;
+                                span{
+                                    padding-left: 10px;
+                                }
+                                &:hover, &:focus{
+                                    color: $color1;
+                                    background: white;
+                                    border: 2px solid $color1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+}

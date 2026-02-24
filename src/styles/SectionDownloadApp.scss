@@ -1,0 +1,184 @@
+
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+   @if $breakpoint == xs {
+      @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+   } @else if $breakpoint == sm {
+      @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == md {
+      @media (min-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == lg {
+      @media (min-width: $breakpoint-lg) { @content; }
+   } @else if $breakpoint == xl {
+      @media (min-width: $breakpoint-xl) { @content; }
+   } @else if $breakpoint == xxl {
+      @media (min-width: $breakpoint-xxl) { @content; }
+   }
+}
+
+
+.SectionDownloadApp{
+    margin-top: 30px;
+    margin-bottom: 50px;
+    width:100%;
+    height: 394px;
+    background:url('../assets/bannerApp.webp');
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include respond-to(xs) {
+        height: auto;
+        background-position: bottom;
+    }
+
+    @include respond-to(sm) {
+        height: auto;
+    }
+    &_inside{
+        width: 80%;
+        max-width: 1366px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        &_content{
+            width: auto;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            @include respond-to(xs) {
+                min-height: 200px;
+                height: 100%;
+                align-items: center;
+                justify-content: center;
+                padding-top: 20px;
+                padding-bottom: 20px;
+            }
+        
+            @include respond-to(sm) {
+                min-height: 200px;
+                height: 100%;
+                align-items: center;
+                justify-content: center;
+                padding-top: 20px;
+                padding-bottom: 20px;
+            }
+            &_1{
+                font-size: 36px;
+                font-weight: 900;
+                color: white;
+                @include respond-to(xs) {
+                    font-size: 16px;
+                    font-weight: normal;
+                    min-width: 228px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+            
+                @include respond-to(sm) {
+                    font-size: 16px;
+                    font-weight: normal;
+                    min-width: 228px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                &:nth-child(1){
+                    @include respond-to(xs) {
+                        font-size: 18px;
+                        font-weight: 900;
+                        text-align: center;
+                    }
+                
+                    @include respond-to(sm) {
+                        font-size: 20px;
+                        font-weight: 900;
+                        text-align: center;
+                    }
+                }
+                &:nth-child(3){
+                    @include respond-to(xs) {
+                        font-size: 18px;
+                        font-weight: 900;
+                        text-align: center;
+                        margin-top: 5px;
+                    }
+                
+                    @include respond-to(sm) {
+                        font-size: 20px;
+                        font-weight: 900;
+                        text-align: center;
+                        margin-top: 5px;
+                    }
+                }
+                button{
+                    padding: 0;
+                    &.btn2{
+                        margin-left: 5px !important;
+                    }
+                }
+                img{
+                    width: 150px;
+                    @include respond-to(xs) {
+                        width: 111px;
+                    }
+                
+                    @include respond-to(sm) {
+                        width: 111px;
+                    }
+                }
+            }
+            &_2{
+                .btn{
+                    width: 415px;
+                    height: 54px;
+                    background: white;
+                    font-size: 30px;
+                    margin-top: 30px;
+                    font-weight: 900;
+                    color: $color1;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        min-width: 228px;
+                        height: 46px;
+                        font-size: 16px;
+                        margin-top: 10px;
+                    }
+                
+                    @include respond-to(sm) {
+                        width: 100%;
+                        min-width: 228px;
+                        height: 46px;
+                        font-size: 16px;
+                        margin-top: 10px;
+                    }
+
+                }
+            }
+
+        }
+
+    }
+}

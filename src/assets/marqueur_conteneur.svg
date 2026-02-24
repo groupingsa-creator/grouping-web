@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="53.007" height="64.492" viewBox="0 0 53.007 64.492">
+  <g id="marqueur_conteneur" transform="translate(-304.92 -247.455)">
+    <g id="Icon" transform="translate(304.92 247.455)">
+      <path id="Oval" d="M24.888,64.492S53.007,41.141,53.007,26.5A26.5,26.5,0,0,0,0,26.5C0,41.141,24.888,64.492,24.888,64.492Z" fill="#fff"/>
+    </g>
+    <g id="conteneur" transform="translate(316.509 264.579)">
+      <rect id="Rectangle_15" data-name="Rectangle 15" width="3.975" height="17.18" fill="#033e8c" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <rect id="Rectangle_16" data-name="Rectangle 16" width="3.975" height="17.18" transform="translate(7.288)" fill="#033e8c" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <rect id="Rectangle_17" data-name="Rectangle 17" width="3.975" height="17.18" transform="translate(14.577)" fill="#033e8c" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <rect id="Rectangle_18" data-name="Rectangle 18" width="3.975" height="17.18" transform="translate(21.865)" fill="#033e8c" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <rect id="Rectangle_19" data-name="Rectangle 19" width="3.975" height="17.18" transform="translate(29.153)" fill="#033e8c" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_41" data-name="Ligne 41" x2="3.31" transform="translate(11.267 0.663)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_42" data-name="Ligne 42" x2="3.31" transform="translate(18.555 0.663)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_43" data-name="Ligne 43" x2="3.31" transform="translate(3.978 16.564)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_44" data-name="Ligne 44" x2="3.31" transform="translate(11.267 16.564)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_45" data-name="Ligne 45" x2="3.31" transform="translate(18.555 16.564)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      <line id="Ligne_46" data-name="Ligne 46" x2="3.31" transform="translate(25.843 16.564)" fill="none" stroke="#033e8c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

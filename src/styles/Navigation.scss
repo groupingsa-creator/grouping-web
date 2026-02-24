@@ -1,0 +1,326 @@
+$extraLight: 600;
+$thin : 100;
+$semiBold  : 900;
+$light : 300;
+$black : 200;
+$color1 : #033E8C !important;
+$color : #f25c05;
+$shadow : 0 0 5px #00000080;
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
+// html, body{
+//     font-family: sans-serif, 'Aristotelica Text Trial';
+// }
+
+.header{
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #fff;
+    box-shadow: $shadow;
+    // max-width: 1366px;
+    @include respond-to(xs) {
+        background: transparent;
+        box-shadow: none;
+        position: absolute !important;
+        width: 100%;
+    }
+
+    @include respond-to(sm) {
+        background: transparent;
+        box-shadow: none;
+        position: absolute !important;
+        width: 100%;
+    }
+
+    @include respond-to(md) {
+    }
+
+    @include respond-to(lg) {
+    }
+
+    @include respond-to(xl) {
+    }
+    &_left{
+        padding-left: 15px;
+        @include respond-to(xs) {
+        }
+    
+        @include respond-to(sm) {
+        }
+        &_menu{
+            display: none;
+            @include respond-to(xs) {
+                display: block;
+                margin-left: 20px;
+                cursor: pointer;
+                width: 40px !important;
+                height: auto !important;
+                
+            }
+        
+            @include respond-to(sm) {
+                display: block;
+                margin-left: 60px;
+                cursor: pointer;
+                width: 40px !important;
+                height: auto !important;
+            }
+        }
+        &_logo{
+            @include respond-to(xs) {
+                display: none !important;
+            }
+        
+            @include respond-to(sm) {
+                display: none !important;
+            }
+        }
+        img{
+            width: 80px;
+            height: 80px;
+        }
+        a{
+            display: flex;
+            align-items: center;
+            color: $color1;
+            text-decoration: none;
+            span{
+                // margin-top: 24px;
+                font-weight: $semiBold;
+                font-size: 30px;
+                @include respond-to(xs) {
+                    color: #fff ;
+                }
+            
+                @include respond-to(sm) {
+                    color: #fff ;
+                }
+            }
+            :hover{
+                color: #033E8C !important;
+            }
+
+        }
+    }
+    &_right{
+        padding-right: 40px;
+        min-width: 50%;
+        height: 85px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include respond-to(xs) {
+            padding-right: 0;
+            padding-left: 20px;
+            justify-content: end;
+        }
+    
+        @include respond-to(sm) {
+            padding-right: 0;
+            padding-left: 20px;
+            justify-content: end;
+        }
+        &_annonce{
+            display: none;
+            @include respond-to(xs) {
+                display: block;
+                font-size: 35px;
+                color: #fff;
+                margin-right: 30px;
+                cursor: pointer;
+            }
+        
+            @include respond-to(sm) {
+                display: block;
+                font-size: 35px;
+                color: #fff;
+                margin-right: 60px;
+                cursor: pointer;
+            }
+        }
+        &_addAnnonce{
+            justify-content: end !important;
+            .link_nav_profile{
+                margin-right: 20px !important;
+            }
+        }
+        /* a.link_nav{
+            margin-top: 26px;
+        } */
+        .link_nav{
+            position: relative;
+            @include respond-to(xs) {
+                display: none !important;
+            }
+        
+            @include respond-to(sm) {
+                display: none !important;
+            }
+            &_profile{
+                padding: 0;
+                margin: 0;
+                box-shadow: 0px 0px 5px #9b989875;
+                border-radius: 8px;
+                &.dropdown-toggle::after{
+                    display: none;
+                }
+                img{
+                    border-radius: 8px; 
+                }
+            }
+            &_badge{
+                position: absolute;
+                height: 20px;
+                width: 20px;
+                background: $color;
+                color: white;
+                border-radius: 50%;
+                font-size: 14px;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                top: -5px;
+                right: -5px;
+            }
+            &_btn{
+                color: #FFF;
+                background: $color1;
+                padding: 9px;
+                border-radius: 10px;
+                cursor: pointer;
+            }
+            .dropdown-toggle{
+                cursor: pointer;
+                color: $color1;
+            }
+            .dropdown-menu{
+                min-width: 75px !important;
+            }
+            .dropdown-item{
+                cursor: pointer;
+                height: 24px !important;
+            }
+            &_link{
+                cursor: pointer;
+                color: $color1;
+                svg{
+                    margin-right: 5px;
+                }
+            }
+        }
+        .link_dropdown{
+            &_item{
+                cursor: pointer;
+                .badge{
+                    background: $color1;
+                }
+            }
+            &_notifs{
+                max-height: 200px;
+                overflow-y: auto;
+                border-bottom: 1px solid #eee;
+                padding: 5px 0;
+            }
+            &_notif_item{
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                padding: 8px 16px;
+                border-bottom: 1px solid #f0f0f0;
+                &_content{
+                    flex: 1;
+                    strong{
+                        font-size: 13px;
+                        display: block;
+                    }
+                    p{
+                        font-size: 12px;
+                        color: #666;
+                        margin: 2px 0 0;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        max-width: 180px;
+                    }
+                }
+                &_time{
+                    font-size: 11px;
+                    color: #999;
+                    white-space: nowrap;
+                    margin-left: 8px;
+                }
+            }
+            .active{
+                background: $color1;
+            }
+        }
+        div.link_nav{
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            .fi{
+                margin-right: 3px;
+                font-size: 20px;
+            }
+            .navIcon2{
+                margin-left: 8px;
+                cursor: pointer;
+            }
+            .codeLang{
+                font-weight: $semiBold;
+                margin-top: 5px;
+            }
+        }
+        a.link_nav{
+            text-decoration: none;
+            color: $color1;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 85px;
+            .span_nav{
+                margin-left: 5px;
+                margin-top: 6px;
+            }
+
+            .navIcon1{
+                margin-right: 8px;
+            }
+
+        }
+    }
+}

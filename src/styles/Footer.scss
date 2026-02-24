@@ -1,0 +1,139 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+   @if $breakpoint == xs {
+      @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+   } @else if $breakpoint == sm {
+      @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == md {
+      @media (min-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == lg {
+      @media (min-width: $breakpoint-lg) { @content; }
+   } @else if $breakpoint == xl {
+      @media (min-width: $breakpoint-xl) { @content; }
+   } @else if $breakpoint == xxl {
+      @media (min-width: $breakpoint-xxl) { @content; }
+   }
+}
+.Footer{
+    width: 100%;
+    height: 220px;
+    margin-top: 70px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include respond-to(xs) {
+        height: auto;
+        margin-top: 40px;
+    }
+
+    @include respond-to(sm) {
+        height: auto;
+        margin-top: 40px;
+    }
+    &_inside{
+        width: 80%;
+        max-width: 1366px;
+        font-size: 22px;
+        color: $color1;
+        @include respond-to(xs) {
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-direction: column;
+        }
+    
+        @include respond-to(sm) {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-direction: column;
+        }
+        &1{
+            height: 170px;
+            display: flex;
+            @include respond-to(xs) {
+                height: auto;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+            }
+        
+            @include respond-to(sm) {
+                height: auto;
+            }
+            &_login{
+                cursor: pointer;
+                transition: 1s;
+                &:hover{
+                    font-weight: 900;
+                    transition: 1s;
+                }
+            }
+            &_a, &_b, &_c{
+                width: 33.33%;
+                display: flex;
+                align-items: start;
+                flex-direction: column;
+                justify-content: start;
+                &_span{
+                    margin-top: 5px;
+                    @include respond-to(xs) {
+                        text-align: center;
+                        width: 100%;
+                    }
+                }
+                
+                @include respond-to(xs) {
+                    width: 100%;
+                    text-align: center;
+                }
+            
+                @include respond-to(sm) {
+                }
+            }
+        }
+        &2{
+            height: 50px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            @include respond-to(xs) {
+                height: auto;
+                font-size: 10px;
+                margin-top: 20px;
+            }
+        
+            @include respond-to(sm) {
+                height: auto;
+                font-size: 16px;
+                margin-top: 20px;
+            }
+        }
+    }
+
+}

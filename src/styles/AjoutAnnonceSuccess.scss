@@ -1,0 +1,135 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8 : #f4f8fc;
+$color9 :#c1baba;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+$shadow2 :1px 1px 15px #023e8cdb;
+
+.AjoutAnnonceSuccess{
+    min-height: 100vh;
+    width:100%;
+    background-color: white;
+    background-image: url(../assets/grouping_mozaic.svg) !important;
+    background-size: 156%;
+    background-position: 0 0;
+    animation: moveBackground 50s linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &_inside{
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        &2{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 707px;
+            margin-top: 65px;
+            &_step{
+                height: 29px;
+                width: 29px;
+                border-radius: 50%;
+                border: 2px solid $color1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #033E8C;
+                font-weight: 900;
+                background: transparent;
+                transition: 1s;
+                font-size: 16px;
+                &:hover{
+                    background: $color1;
+                    color: white;
+                    border: 2px solid transparent;
+                    transition: 1s;
+                    cursor: pointer;
+                }
+            }
+            .active{
+                background: $color1;
+                color: white;
+                border: 2px solid transparent;
+            }
+            &_tiret{
+                width: 245px;
+                height: 3px;
+                background: $color1;
+            }
+
+        }
+        &3{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 707px;
+            margin-top: 20px;
+            color: $color1;
+            font-size: 13px;
+            font-weight: bold;
+            padding-left: 1%;
+            padding-right: 3%;
+        }
+        &4{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 707px;
+            margin-top: 20px;
+            color: $color1;
+            margin-top: 60px;
+            h2{
+                font-size: 35px;
+                width: 100%;
+                font-weight: bold;
+                margin-bottom: 0;
+                text-align: center;
+            }
+            span{
+                font-size: 26px;
+                margin-bottom: 20px;
+                text-align: center;
+                width: 496px;
+            }
+            svg{
+                margin-top: 15px;
+            }
+            .btn_showAnnonce{
+                color: white;
+                background: $color1;
+                font-size: 24px;
+                width: 303px;
+                height: 56px;
+                font-weight: bold;
+                margin-top: 30px;
+            }
+
+        }
+    }
+}
+
+@keyframes moveBackground {
+    0% {
+      background-position: 0 0;
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      background-position: 0 100%;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+    }
+  }

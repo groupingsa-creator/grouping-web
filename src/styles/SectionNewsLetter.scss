@@ -1,0 +1,204 @@
+
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+   @if $breakpoint == xs {
+      @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+   } @else if $breakpoint == sm {
+      @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == md {
+      @media (min-width: $breakpoint-md) { @content; }
+   } @else if $breakpoint == lg {
+      @media (min-width: $breakpoint-lg) { @content; }
+   } @else if $breakpoint == xl {
+      @media (min-width: $breakpoint-xl) { @content; }
+   } @else if $breakpoint == xxl {
+      @media (min-width: $breakpoint-xxl) { @content; }
+   }
+}
+
+
+.SectionNewsLetter{
+    margin-top: 40px;
+    margin-bottom: 30px;
+    height: 265px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $color1;
+    background-image: url('../assets/groupinLogo2.svg');
+    background-size: cover;
+    background-position: 0 0;
+    animation: moveBackground 10s linear infinite;
+    @include respond-to(xs) {
+        height: auto;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    @include respond-to(sm) {
+        height: auto;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+    &_inside{
+        width: 80%;
+        max-width: 1366px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        &1{
+            font-size: 36px;
+            font-weight: 900;
+            color: white;
+            line-height: normal;
+            @include respond-to(xs) {
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+        
+            @include respond-to(sm) {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+        }
+        &2{
+            font-size: 30px;
+            font-weight: 200;
+            margin-bottom: 31px;
+            color: white;
+            @include respond-to(xs) {
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+        
+            @include respond-to(sm) {
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+        }
+        &3{
+            form{
+                display: flex;
+                
+                @include respond-to(xs) {
+                    flex-wrap: wrap;
+                }
+            
+                @include respond-to(sm) {
+                    flex-wrap: wrap;
+                }
+            
+                @include respond-to(md) {
+                }
+            
+                @include respond-to(lg) {
+                }
+            
+                @include respond-to(xl) {
+                }
+            }
+            input{
+                width: 446px;
+                height: 54px;
+                font-size: 18px;
+                color: $color1;
+                @include respond-to(xs) {
+                    max-width: 446px;
+                    width: 100%;
+                    height:46px;
+                    font-size: 16px;
+                    text-align: center;
+                }
+            
+                @include respond-to(sm) {
+                    max-width: 446px;
+                    width: 100%;
+                    height:46px;
+                }
+            
+                @include respond-to(md) {
+                }
+            
+                @include respond-to(lg) {
+                }
+            
+                @include respond-to(xl) {
+                }
+                &::placeholder{
+                    color: #033e8c9f;
+                }
+            }
+            button{
+                width: 211px;
+                height: 54px;
+                font-weight: 900;
+                text-align: center;
+                border: 2px solid white;
+                margin-left: 10px;
+                font-size: 24px;
+                color: rgba(255, 255, 255, 0.84);
+                @include respond-to(xs) {
+                    margin-left: 0;
+                    margin-top: 10px;
+                    height: 46px;
+                    font-size: 16px;
+                    width: 100%;
+                }
+            
+                @include respond-to(sm) {
+                    margin-left: 0;
+                    margin-top: 10px;
+                    height: 46px;
+                    font-size: 16px;
+                }
+                &:hover{
+                    background: $color1;
+                    border: 2px solid rgba(255, 255, 255, 0.544);
+                    color: white;
+                    transition: 1s;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+}
+
+
+@keyframes moveBackground {
+    0% {
+      background-position: 0 0;
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      background-position: 0 100%;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+    }
+  }

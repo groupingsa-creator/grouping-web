@@ -1,0 +1,428 @@
+$color1 : #033E8C;
+$color2 :  #D9E8F5 !important;
+$color3 : #1572EC;
+$color4 : #ff6666;
+$color5 : rgba(255, 102, 102, 0.4);
+$color6 : rgba(87, 226, 22, 0.4);
+$color7 : #6c6c6c;
+$color8 : #f4f8fc;
+$color9 :#c1baba;
+$color : #f25c05;
+$radius : 10px;
+$radius2 : 5px;
+$shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
+$shadow2 :1px 1px 15px #023e8cdb;
+
+// Variables pour les breakpoints
+$breakpoint-xs: 320px;   // Très petit (smartphones)
+$breakpoint-sm: 480px;   // Petit (téléphones)
+$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
+$breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
+$breakpoint-xxl: 1920px; // Écrans larges (4K)
+// Mixin pour les breakpoints
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
+
+.AjoutAnnonce{
+    min-height: 492px;
+    width:100%;
+    &_inside{
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        &_left{
+            min-height: 100vh;
+            width: calc(100% - 497px);
+            background-color: white;
+            background-image: url(../assets/grouping_mozaic.svg) !important;
+            background-size: 156%;
+            background-position: 0 0;
+            animation: moveBackground 50s linear infinite;
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            
+            @include respond-to(xs) {
+                width: 100%;
+            }
+
+            @include respond-to(sm) {
+                width: 100%;
+            }
+            &1{
+                display: flex;
+                align-items: center;
+                justify-content: start;
+                width: 90%;
+                margin-top: 110px;
+                span{
+                    font-size: 17px;
+                    color:$color1;
+                    font-weight: 900;
+                    margin-left: 10px;
+                    margin-top: 3px;
+                }
+                .goBack{
+                    cursor: pointer;
+                }
+                svg{
+                    stroke: $color1;
+                }
+            }
+            &2{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 80%;
+                margin-top: 50px;
+                &_step{
+                    height: 29px;
+                    width: 29px;
+                    border-radius: 50%;
+                    border: 2px solid $color1;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #033E8C;
+                    font-weight: 900;
+                    background: transparent;
+                    transition: 1s;
+                    font-size: 16px;
+                    &:hover{
+                        background: $color1;
+                        color: white;
+                        border: 2px solid transparent;
+                        transition: 1s;
+                        cursor: pointer;
+                    }
+                }
+                .active{
+                    background: $color1;
+                    color: white;
+                    border: 2px solid transparent;
+                }
+                &_tiret{
+                    width: 245px;
+                    height: 3px;
+                    background: $color1;
+                }
+
+            }
+            &3{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 90%;
+                margin-top: 20px;
+                color: $color1;
+                font-size: 13px;
+                font-weight: 900;
+                padding-left: 1%;
+                padding-right: 3%;
+            }
+            &4{
+                display: flex;
+                flex-direction: column;
+                width: 80%;
+                margin-top: 20px;
+                color: $color1;
+                font-weight: 900;
+                margin-top: 60px;
+                h2{
+                    font-size: 35px;
+                    width: 510px;
+                    font-weight: 900;
+                    margin-bottom: 20px;
+                }
+                span{
+                    font-size: 20px;
+                    margin-bottom: 20px;
+                }
+
+            }
+            &5{
+                display: flex;
+                width: 80%;
+                margin-top: 20px;
+                &_item{
+                    width: 195px;
+                    height: 195px;
+                    background: $color1;
+                    border-radius: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-direction: column;
+                    cursor: pointer;
+                    text-decoration: none;
+                    &:hover{
+                        box-shadow: $shadow2;
+                    }
+                    &:first-child{
+                        margin-right: 60px;
+                    }
+                    span{
+                        font-size: 14px;
+                        color: white;
+                        max-width: 105px;
+                        text-align: center;
+                        margin-bottom: 20px;
+                    }
+                    svg{
+                        stroke: white;
+                        color: white;
+                        font-size: 76px;
+                    }
+                }
+            }
+            &_form{
+                width: 80%;
+                margin-top: 40px;
+                input, select, .MuiInputBase-root{
+                    height: 60px !important;
+                    width: 238.5px !important;
+
+                }
+                &_label{
+                    color: $color1;
+                    display: flex;
+                    flex-direction: column;
+                    .spanDepart{
+                        margin-bottom: 15px;
+                    }
+                    .span1{
+                        img{
+                            margin-right: 4px;
+                            height: 28px;
+                        }
+                        font-size: 35px;
+                        font-weight: bold;
+                        @include respond-to(xs) {
+                        }
+
+                        @include respond-to(sm) {
+                        }
+
+                        @include respond-to(md) {
+                        }
+
+                        @include respond-to(lg) {
+                        }
+
+                        @include respond-to(xl) {
+                        }
+                    }
+                    .span2{
+                        font-size: 18px;
+                        margin-bottom: 5px;
+                        margin-top: 20px;
+                    }
+                }
+                &_item{
+                    display: flex;
+                    &_i:last-child:not(.iii){
+                        margin-left: 10px;
+                    }
+                    .error-message{
+                        font-size: 12px;
+                    }
+                    
+                    .form-floating{
+                        width: 238.5px;
+                        select{
+                            width: 238.5px;
+                        }
+                    }
+                    &_input{
+                        position: relative;
+                        .file{
+                            position: absolute;
+                            visibility: hidden;
+                        }
+                        &:last-child:not(.not_marge){
+                            margin-left: 30px;
+                        }
+                        label{
+                            color: $color1;
+                            font-size: 18px;
+                            margin-bottom: 5px;
+                            margin-top: 20px;
+                        }
+                        .labelFile{
+                            //position: absolute;
+                            bottom: 0;
+                            left: 0;
+                            padding: 5px;
+                            font-size: 16px;
+                            margin: 0;
+                            border: 0;
+                            height: 60px !important;
+                            width: auto;
+                            min-width: 238.5px !important;
+                            background: $color2;
+                            border-radius: 10px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            cursor: pointer;
+                            img{
+                                height: 47px;
+                                margin-right: 10px;
+                            }
+                        }
+                        .nomFichier{
+                            text-align: center;
+                            &_error{
+                                color: $color;
+                                font-size: 14px;
+                                width: 100%;
+                            }
+                        }
+                        .labelTitle{
+                            margin-top: 20px;
+                            display: block;
+                            margin-bottom: 5px;
+                            font-size: 18px;
+                            color: $color1;
+                        }
+                        textarea{
+                            width: 421.42px;
+                            height: 142.5px;
+                            background: $color2;
+                        }
+                    }
+                }
+                .suivant{
+                    font-size: 18px;
+                    margin-top: 30px;
+                    width: 202px;
+                    background-color: $color1;
+                    color: #fff;
+                    .navIcon2{
+                        margin-right: 5px;
+                    }
+                }
+                .precedent{
+                    font-size: 18px;
+                    margin-top: 30px;
+                    width: 202px;
+                    background-color: $color;
+                    color: #fff;
+                    margin-right: 10px;
+                    .navIcon2{
+                        margin-right: 5px;
+                    }
+                }
+                .submit{
+                    font-size: 18px;
+                    margin-top: 30px;
+                    width: 273px;
+                    background-color: $color1;
+                    color: #fff;
+                }
+                .disable{
+                    cursor: no-drop;
+                }
+                button{
+                    position: relative;
+                }
+                .button_recherche{
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    .annul{
+                        background-color: $color;
+                    }
+                    .submit{
+                        font-size: 18px;
+                        margin-top: 30px;
+                        width: 152px;
+                    }
+                    .spinner-border{
+                        margin-top: 30px;
+                    }
+                    .text-grouping{
+                        color: $color1;
+                    }
+                }
+                .badge{
+                    background: $color2;
+                    color: $color1;
+                    border-radius: 50%;
+                    width: 28px;
+                    height: 28px;
+                    border: none;
+                    padding: 0;
+                    margin: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    position: absolute;
+                    right: 10px;
+                    top: 6px;
+                    font-weight: bold;
+                }
+            }
+            &_form_recherche{
+                width: 100% !important;
+                margin-top: 0 !important;
+
+            }
+        }
+        &_right{
+            width: 497px;
+            min-height: 100vh;
+            @include respond-to(xs) {
+                display: none;
+            }
+
+            @include respond-to(sm) {
+                display: none;
+            }
+            &.step1{
+                background: url('../assets/illu1.png');
+                background-size: cover;
+            }
+            &.step2{
+                background: url('../assets/blue-travel-suitcase-near-window-wooden-floor.png');
+                background-size: cover;
+            }
+            &.step3{
+                background: url('../assets/coverKilo.png');
+                background-size: cover;
+            }
+        }
+    }
+}
+@keyframes moveBackground {
+    0% {
+      background-position: 0 0;
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      background-position: 0 100%;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
