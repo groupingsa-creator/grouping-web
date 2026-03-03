@@ -25,6 +25,7 @@ import aero1 from '../../assets/aero1.webp';
 import aero2 from '../../assets/aero2.webp';
 import aero3 from '../../assets/aero3.webp';
 import { getToken } from '../sessionManager';
+import SEO from '../SEO';
 
 
 function ShowService({ data, error, isLoaded }) {
@@ -208,6 +209,11 @@ const filteredItems = selectedTransport !== 'Kilos'
 
   return (
     <>
+      <SEO
+        titleKey="seo.serviceTitle"
+        descriptionKey="seo.serviceDescription"
+        path="/service"
+      />
       <div className='ShowService'>
         <div className='ShowService_inside'>
           <div className='ShowService_inside1'>

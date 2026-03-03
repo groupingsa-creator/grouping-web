@@ -7,6 +7,7 @@ import { firebaseSignOut } from '../firebaseConfig';
 import tofProfil from '../../assets/profile.png';
 import { useTranslation } from 'react-i18next';
 import { getToken } from '../sessionManager';
+import SEO from '../SEO';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -234,6 +235,8 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
     };
 
     return (
+        <>
+        <SEO titleKey="seo.homeTitle" descriptionKey="seo.homeDescription" path="/showStatistique" noIndex />
         <div className='ShowAnnonce'>
             <div className='ShowAnnonce_left'>
                 <div className='ShowAnnonce_left_top'>
@@ -420,6 +423,7 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
                 </div>
             </div>
         </div>
+        </>
     )
 }
 

@@ -2,11 +2,18 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AjoutAnnonceLayout from '../AjoutAnnonceLayout';
+import SEO from '../SEO';
 
 const AjoutAnnonce = () => {
     const { t } = useTranslation();
 
     return (
+    <>
+    <SEO
+        titleKey="seo.addAdTitle"
+        descriptionKey="seo.addAdDescription"
+        path="/ajoutAnnonce"
+    />
     <AjoutAnnonceLayout
         title={t('ajout.mainTitle')}
         subtitle={t('ajout.subtitle')}
@@ -60,6 +67,7 @@ const AjoutAnnonce = () => {
             </NavLink>
         </div>
     </AjoutAnnonceLayout>
+    </>
     );
 };
 

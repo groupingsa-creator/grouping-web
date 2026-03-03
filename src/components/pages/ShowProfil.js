@@ -7,6 +7,7 @@ import { firebaseSignOut } from '../firebaseConfig';
 import { clearSession, getToken } from '../sessionManager';
 import { useTranslation } from 'react-i18next';
 import tofProfil from '../../assets/profile.png';
+import SEO from '../SEO';
 
 function ShowProfil({ setGoogleCon }) {
     const { t } = useTranslation();
@@ -158,6 +159,8 @@ function ShowProfil({ setGoogleCon }) {
     };
 
     return (
+        <>
+        <SEO titleKey="seo.homeTitle" descriptionKey="seo.homeDescription" path="/profil" noIndex />
         <div className='ShowProfil'>
             <div className='ShowProfil_left'>
                 <div className='ShowProfil_left_top'>
@@ -444,6 +447,7 @@ function ShowProfil({ setGoogleCon }) {
                 </div>
             )}
         </div>
+        </>
     );
 }
 

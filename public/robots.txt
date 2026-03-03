@@ -1,3 +1,16 @@
-# https://www.robotstxt.org/robotstxt.html
+# robots.txt for groupingpro.com
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /showAnnonce
+Disallow: /profil
+Disallow: /chat
+Disallow: /showStatistique
+Disallow: /showPayment
+Disallow: /showGoChat
+Disallow: /editAnnonce
+Disallow: /ajoutAnnonce/container
+Disallow: /ajoutAnnonce/kilo
+Disallow: /ajoutAnnonce/success
+
+# Sitemap
+Sitemap: https://groupingpro.com/sitemap.xml

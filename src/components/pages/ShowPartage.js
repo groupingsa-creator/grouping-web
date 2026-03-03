@@ -23,6 +23,7 @@ import { getToken } from '../sessionManager';
 import useElapsedTime from '../useElapsedTime';
 import tofProfil from '../../assets/profile.png';
 import { getCountryCode } from '../../utils/countryFlags';
+import SEO from '../SEO';
 
 function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
   const { t, i18n } = useTranslation();
@@ -41,6 +42,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
   const elapsedTime = useElapsedTime(postDate);
   //on choisit un etat pour savoir si le bouton de conversation a été cliqué
   const [isClicked, setIsClicked] = useState(false);
+  const [wasConnectedBefore, setWasConnectedBefore] = useState(!!user);
   const [likeCount, setLikeCount] = useState(0);
   const [liked, setLiked] = useState(false);
 
@@ -61,14 +63,15 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
 
     
   useEffect(() => {
-    if (isClicked && user?.state !== undefined) {
-      if (user.state===1) {
+    if (isClicked && user) {
+      if (!wasConnectedBefore && !sessionStorage.getItem('goChat_shown')) {
+        sessionStorage.setItem('goChat_shown', '1');
         navigate('/showGoChat');
       } else {
-        navigate('/showGoChat');
+        navigate('/chat', { state: { dataAllAnnounces } });
       }
     }
-  }, [isClicked, user]); // Dépend de dataAllAnnounces
+  }, [isClicked, user]);
 
   // useEffect(() => {
   //   //if (!isLoaded) return;
@@ -187,8 +190,53 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
     navigate(-1); // -1 revient à la page précédente
   };
 
+  // SEO dynamique
+  const isKilos = content === 'Kilos';
+  const seoTitleKey = item?.startCity2
+    ? (isKilos ? 'seo.detailKilosTitle' : 'seo.detailContainerTitle')
+    : 'seo.detailFallbackTitle';
+  const seoDescKey = item?.startCity2
+    ? (isKilos ? 'seo.detailKilosDescription' : 'seo.detailContainerDescription')
+    : 'seo.detailFallbackDescription';
+  const seoParams = item?.startCity2 ? {
+    pieds: item.pieds,
+    kilos: item.kilosCount,
+    depart: item.startCity2?.country || item.startCity2?.name || '',
+    arrivee: item.endCity2?.country || item.endCity2?.name || '',
+    date: dateDepart,
+  } : {};
+
+  const adJsonLd = item?.startCity2 ? {
+    "@context": "https://schema.org",
+    "@type": "Offer",
+    "name": isKilos
+      ? `${item.kilosCount}kg ${item.startCity2?.name} - ${item.endCity2?.name}`
+      : `${item.pieds}ft container ${item.startCity2?.country} - ${item.endCity2?.country}`,
+    "url": `https://groupingpro.com/service/${content}/${id}`,
+    "seller": {
+      "@type": "Person",
+      "name": dataAllAnnounces?.user?.name || ''
+    },
+    "availableAtOrFrom": {
+      "@type": "Place",
+      "name": item.startCity2?.name || item.startCity2?.country || ''
+    },
+    "areaServed": {
+      "@type": "Place",
+      "name": item.endCity2?.name || item.endCity2?.country || ''
+    }
+  } : null;
+
   return (
     <>
+      <SEO
+        titleKey={seoTitleKey}
+        descriptionKey={seoDescKey}
+        path={`/service/${content}/${id}`}
+        titleParams={seoParams}
+        descriptionParams={seoParams}
+        jsonLd={adJsonLd}
+      />
       <div className='ShowPartage'>
         <div className='ShowPartage_inside'>
           <div className={`ShowPartage_inside_header ${content === 'Kilos' ? 'ShowPartage_inside_background1' : 'ShowPartage_inside_background2'}`}>
@@ -226,7 +274,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                     <div className='departArrivee'>
                         <div className='departArrivee1'>
                             <span className='departArrivee1_ville'>
-                                {getCountryCode(item?.startCity2?.country) && <span className={`fi fi-${getCountryCode(item?.startCity2?.country)}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0', fontSize: content === 'Conteneurs' ? '20px' : '18px'}}></span>}
+                                {getCountryCode(item?.startCity2?.country) && <span className={`fi fi-${getCountryCode(item?.startCity2?.country)} ${content === 'Conteneurs' ? 'flag-container' : ''}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0'}}></span>}
                                 {content !== 'Conteneurs' && item?.startCity2?.code}
                             </span>
                             <span className='departArrivee1_trans'>{content === 'Conteneurs' ? item?.startCity2?.country : item?.startCity2?.name}</span>
@@ -244,7 +292,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                         </div>
                         <div className='departArrivee1'>
                             <span className='departArrivee1_ville'>
-                                {getCountryCode(item?.endCity2?.country) && <span className={`fi fi-${getCountryCode(item?.endCity2?.country)}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0', fontSize: content === 'Conteneurs' ? '20px' : '18px'}}></span>}
+                                {getCountryCode(item?.endCity2?.country) && <span className={`fi fi-${getCountryCode(item?.endCity2?.country)} ${content === 'Conteneurs' ? 'flag-container' : ''}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0'}}></span>}
                                 {content !== 'Conteneurs' && item?.endCity2?.code}
                             </span>
                             <span className='departArrivee1_trans'>{content === 'Conteneurs' ? item?.endCity2?.country : item?.endCity2?.name}</span>

@@ -1,6 +1,7 @@
 {
   "short_name": "Grouping",
-  "name": "Grouping - Transport de kilos et conteneurs",
+  "name": "Grouping - Partage de Conteneurs Maritimes & Kilos de Bagages Aeriens",
+  "description": "Plateforme de partage d'espaces de conteneurs maritimes et de kilos de bagages aeriens. Trouvez des annonces, contactez des transitaires et suivez vos conteneurs.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -10,11 +11,33 @@
     {
       "src": "logoGrouping.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "theme_color": "#033E8C",
-  "background_color": "#ffffff"
+  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["business", "logistics", "shipping"],
+  "shortcuts": [
+    {
+      "name": "Annonces de partage",
+      "short_name": "Annonces",
+      "description": "Voir toutes les annonces de partage",
+      "url": "/service",
+      "icons": [{"src": "logoGrouping.png", "sizes": "192x192"}]
+    },
+    {
+      "name": "Deposer une annonce",
+      "short_name": "Nouvelle annonce",
+      "description": "Publier une annonce de partage",
+      "url": "/ajoutAnnonce",
+      "icons": [{"src": "logoGrouping.png", "sizes": "192x192"}]
+    }
+  ]
 }

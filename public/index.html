@@ -1,45 +1,152 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <link rel="icon" type="image/png" href="%PUBLIC_URL%/logoGrouping.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/logoGrouping.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#033E8C" />
-    <meta
-      name="description"
-      content="Grouping - Transport de kilos et conteneurs"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logoGrouping.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>Grouping</title>
+    <!-- Primary Meta Tags -->
+    <title>Grouping | Partage de Conteneurs Maritimes & Envoi de Kilos de Bagages</title>
+    <meta name="description" content="Grouping est la plateforme de partage d'espaces de conteneurs maritimes (20ft, 40ft, 40ft-HC, 45ft) et d'envoi de kilos de bagages aeriens. Trouvez des annonces d'expedition internationale, partagez vos conteneurs et suivez vos envois. | Grouping is the platform for sharing maritime container space and airline luggage kilos worldwide." />
+    <meta name="keywords" content="partage de conteneur, partage espace conteneur maritime, envoi de kilos, kilos de bagages aeriens, fret maritime, transport maritime, groupage maritime, transitaire, expedition internationale, tracking conteneur, suivi de conteneur, annonces expedition, fret aerien, envoi colis international, partage conteneur 20 pieds, partage conteneur 40 pieds, groupage conteneur, container sharing, share container space, maritime container sharing, luggage kilos sharing, air cargo sharing, international shipping, container tracking, freight forwarding, peer-to-peer logistics, ocean freight sharing, send kilos abroad, shared container, split container, LCL shipping, co-loading" />
+    <meta name="author" content="Grouping" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://groupingpro.com/" />
+
+    <!-- Language Alternates -->
+    <link rel="alternate" hreflang="fr" href="https://groupingpro.com/" />
+    <link rel="alternate" hreflang="en" href="https://groupingpro.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://groupingpro.com/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://groupingpro.com/" />
+    <meta property="og:title" content="Grouping | Partage de Conteneurs Maritimes & Kilos de Bagages" />
+    <meta property="og:description" content="Plateforme de partage d'espaces de conteneurs maritimes et d'envoi de kilos de bagages aeriens. Des centaines d'annonces de partage disponibles partout dans le monde. Expedition internationale simplifiee." />
+    <meta property="og:image" content="https://groupingpro.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Grouping - Plateforme de partage de conteneurs maritimes et kilos de bagages aeriens" />
+    <meta property="og:site_name" content="Grouping" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://groupingpro.com/" />
+    <meta name="twitter:title" content="Grouping | Container Sharing & Luggage Kilos Worldwide" />
+    <meta name="twitter:description" content="Share maritime container space (20ft, 40ft, 40ft-HC, 45ft) and airline luggage kilos worldwide. Find international shipping ads, connect with freight forwarders, and track your containers." />
+    <meta name="twitter:image" content="https://groupingpro.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Grouping - Peer-to-peer maritime container and air cargo sharing platform" />
+
+    <!-- Additional SEO -->
+    <meta name="application-name" content="Grouping" />
+    <meta name="apple-mobile-web-app-title" content="Grouping" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logoGrouping.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://groupingpro.com/#website",
+          "url": "https://groupingpro.com/",
+          "name": "Grouping",
+          "description": "Plateforme de partage d'espaces de conteneurs maritimes et de kilos de bagages aeriens dans le monde entier",
+          "inLanguage": ["fr-FR", "en-US"],
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://groupingpro.com/service?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://groupingpro.com/#organization",
+          "name": "Grouping",
+          "url": "https://groupingpro.com",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://groupingpro.com/logoGrouping.png",
+            "width": 192,
+            "height": 192
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "contact@groupingpro.com",
+            "contactType": "customer service",
+            "availableLanguage": ["French", "English"]
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://groupingpro.com/#webapp",
+          "name": "Grouping",
+          "url": "https://groupingpro.com",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          },
+          "description": "Plateforme de mise en relation pour le partage de conteneurs maritimes et l'envoi de kilos de bagages aeriens a l'international",
+          "featureList": [
+            "Partage d'espace de conteneurs maritimes (20ft, 40ft, 40ft-HC, 45ft)",
+            "Partage de kilos de bagages aeriens",
+            "Tracking de conteneurs par numero BL",
+            "Messagerie entre utilisateurs",
+            "Recherche de routes d'expedition internationales"
+          ]
+        },
+        {
+          "@type": "Service",
+          "@id": "https://groupingpro.com/#service-container",
+          "name": "Partage de Conteneurs Maritimes",
+          "provider": {"@id": "https://groupingpro.com/#organization"},
+          "serviceType": "Maritime Container Space Sharing",
+          "description": "Partagez l'espace disponible dans des conteneurs maritimes (20ft, 40ft, 40ft-HC, 45ft) sur des routes d'expedition internationales. Share available space in maritime containers on international shipping routes.",
+          "areaServed": {
+            "@type": "Place",
+            "name": "Worldwide"
+          }
+        },
+        {
+          "@type": "Service",
+          "@id": "https://groupingpro.com/#service-kilos",
+          "name": "Envoi de Kilos de Bagages Aeriens",
+          "provider": {"@id": "https://groupingpro.com/#organization"},
+          "serviceType": "Air Cargo Kilos Sharing",
+          "description": "Partagez vos kilos de bagages aeriens disponibles pour des envois internationaux. Share your available airline luggage kilos for international shipments.",
+          "areaServed": {
+            "@type": "Place",
+            "name": "Worldwide"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <h1>Grouping - Partage de Conteneurs Maritimes & Kilos de Bagages</h1>
+      <p>Grouping est la plateforme de partage d'espaces de conteneurs maritimes (20ft, 40ft, 40ft-HC, 45ft) et de kilos de bagages aeriens. Trouvez des annonces d'expedition internationale, contactez des transitaires et suivez vos conteneurs dans le monde entier.</p>
+      <p>Grouping is the peer-to-peer platform for sharing maritime container space and airline luggage kilos worldwide. Find international shipping ads, connect with freight forwarders, and track your containers.</p>
+      <p>Veuillez activer JavaScript pour utiliser cette application. / Please enable JavaScript to use this application.</p>
+    </noscript>
     <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
   </body>

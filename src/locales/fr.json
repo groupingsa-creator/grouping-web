@@ -479,5 +479,23 @@
     "1month": "1 mois",
     "3months": "3 mois",
     "6months": "6 mois"
+  },
+  "seo": {
+    "homeTitle": "Grouping | Partage de Conteneurs Maritimes & Kilos de Bagages",
+    "homeDescription": "Trouvez des centaines d'annonces de partage d'espaces de conteneurs maritimes et de kilos de bagages aeriens disponibles partout dans le monde. Expedition internationale simplifiee.",
+    "aboutTitle": "A propos | Grouping - Plateforme de Partage Maritime & Aerien",
+    "aboutDescription": "Decouvrez Grouping, la plateforme de mise en relation pour le partage de conteneurs maritimes et de kilos de bagages aeriens. Notre mission et nos services.",
+    "contactTitle": "Nous Contacter | Grouping - Support & Assistance",
+    "contactDescription": "Contactez l'equipe Grouping pour toute question sur le partage de conteneurs, l'envoi de kilos ou le tracking de conteneurs.",
+    "serviceTitle": "Annonces de Partage | Conteneurs & Kilos - Grouping",
+    "serviceDescription": "Parcourez les annonces de partage de conteneurs maritimes (20ft, 40ft, 40ft-HC, 45ft) et de kilos de bagages aeriens. Filtrez par pays, ville et date de depart.",
+    "addAdTitle": "Deposer une Annonce | Partager Conteneur ou Kilos - Grouping",
+    "addAdDescription": "Publiez votre annonce de partage de conteneur maritime ou de kilos de bagages aeriens sur Grouping. Rentabilisez vos espaces de transport inutilises.",
+    "detailContainerTitle": "Conteneur {{pieds}}ft {{depart}} vers {{arrivee}} | Grouping",
+    "detailKilosTitle": "{{kilos}}kg {{depart}} vers {{arrivee}} | Grouping",
+    "detailContainerDescription": "Partage d'espace conteneur {{pieds}} pieds de {{depart}} vers {{arrivee}}. Depart {{date}}.",
+    "detailKilosDescription": "Partage de {{kilos}} kilos de bagages aeriens de {{depart}} vers {{arrivee}}. Depart {{date}}.",
+    "detailFallbackTitle": "Annonce de Partage | Grouping",
+    "detailFallbackDescription": "Voir les details de cette annonce de partage de conteneur ou de kilos de bagages."
   }
 }

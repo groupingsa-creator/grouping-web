@@ -230,12 +230,24 @@ $breakpoint-xxl: 1920px;
                                     font-size: 30px;
                                     line-height: 26px;
                                 }
+                                .flag-container{
+                                    font-size: 40px;
+                                    @include respond-to(xs) {
+                                        font-size: 20px;
+                                    }
+                                    @include respond-to(sm) {
+                                        font-size: 20px;
+                                    }
+                                }
                             }
                             &_trans{
-                                font-size: 13px;
+                                font-size: 20px;
                                 font-weight: 500;
                                 @include respond-to(xs) {
                                     font-size: 10px;
+                                }
+                                @include respond-to(sm) {
+                                    font-size: 13px;
                                 }
                             }
                         }

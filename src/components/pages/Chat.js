@@ -18,6 +18,7 @@ import ChatSend from '../ChatSend';
 import ChatReceive from '../ChatReceive';
 import io from 'socket.io-client';
 import DOMPurify from 'dompurify';
+import SEO from '../SEO';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMicrophone, faKeyboard, faExclamationCircle } from '@fortawesome/free-solid-svg-icons';
 import useUserSession from '../useUserSession';
@@ -859,6 +860,8 @@ function Chat() {
   };
 
   return (
+    <>
+    <SEO titleKey="seo.homeTitle" descriptionKey="seo.homeDescription" path="/chat" noIndex />
     <div className={`Chat${mobileChatOpen ? ' mobile-chat-open' : ''}`}>
       <div className='Chat_left'>
         <div className='Chat_left_top'>
@@ -1123,6 +1126,7 @@ function Chat() {
         </div>
       )}
     </div>
+    </>
   )
 }
 

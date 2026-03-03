@@ -479,5 +479,23 @@
     "1month": "1 month",
     "3months": "3 months",
     "6months": "6 months"
+  },
+  "seo": {
+    "homeTitle": "Grouping | Maritime Container Sharing & Luggage Kilos",
+    "homeDescription": "Find hundreds of ads for sharing maritime container space and airline luggage kilos worldwide. Simplified international shipping and freight forwarding.",
+    "aboutTitle": "About | Grouping - Maritime & Air Cargo Sharing Platform",
+    "aboutDescription": "Discover Grouping, the peer-to-peer platform for sharing maritime containers and airline luggage kilos. Our mission and services.",
+    "contactTitle": "Contact Us | Grouping - Support & Assistance",
+    "contactDescription": "Contact the Grouping team for questions about container sharing, sending kilos, or container tracking.",
+    "serviceTitle": "Sharing Ads | Containers & Kilos - Grouping",
+    "serviceDescription": "Browse maritime container sharing ads (20ft, 40ft, 40ft-HC, 45ft) and airline luggage kilos ads. Filter by country, city, and departure date.",
+    "addAdTitle": "Post an Ad | Share Container or Kilos - Grouping",
+    "addAdDescription": "Post your maritime container or airline luggage kilos sharing ad on Grouping. Monetize your unused transport space.",
+    "detailContainerTitle": "{{pieds}}ft Container {{depart}} to {{arrivee}} | Grouping",
+    "detailKilosTitle": "{{kilos}}kg {{depart}} to {{arrivee}} | Grouping",
+    "detailContainerDescription": "{{pieds}}ft container space sharing from {{depart}} to {{arrivee}}. Departure {{date}}.",
+    "detailKilosDescription": "{{kilos}} airline luggage kilos sharing from {{depart}} to {{arrivee}}. Departure {{date}}.",
+    "detailFallbackTitle": "Sharing Ad | Grouping",
+    "detailFallbackDescription": "View details of this container or luggage kilos sharing ad."
   }
 }

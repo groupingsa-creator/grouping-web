@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import aero1 from '../../assets/aero1.webp';
 import port1 from '../../assets/GSEZ-Port.webp';
 import tofProfil from '../../assets/profile.png';
+import SEO from '../SEO';
 
 function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
     const { t, i18n } = useTranslation();
@@ -35,6 +36,8 @@ function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
     }, [isLoaded])
     
     return (
+        <>
+        <SEO titleKey="seo.homeTitle" descriptionKey="seo.homeDescription" path="/showAnnonce" noIndex />
         <div className='ShowAnnonce'>
             <div className='ShowAnnonce_left'>
                 <div className='ShowAnnonce_left_top'>
@@ -239,6 +242,7 @@ function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
                 </div>
             </div>
         </div>
+        </>
     )
 }
 
