@@ -24,6 +24,7 @@ const ShowPayment = lazy(() => import('./pages/ShowPayment'));
 const ShowGoChat = lazy(() => import('./pages/ShowGoChat'));
 const Chat = lazy(() => import('./pages/Chat'));
 const ShowProfil = lazy(() => import('./pages/ShowProfil'));
+const EditAnnonce = lazy(() => import('./pages/EditAnnonce'));
 
 function App() {
     const { user, loading, setLoading, setNbnotif } = useUserSession();
@@ -174,12 +175,13 @@ function App() {
                 <Route path="/showGoChat" element={<ShowGoChat/>} />
                 <Route path="/chat" element={<Chat/>} />
                 <Route path="/profil" element={<ShowProfil googleCon={googleCon} setGoogleCon={setGoogleCon}/>} />
-                <Route path="/showStatistique" element={<ShowStatistique  googleCon={googleCon} setGoogleCon={setGoogleCon} data={data} error={error} isLoaded={isLoaded}/>} />
+                <Route path="/showStatistique" element={<ShowStatistique  googleCon={googleCon} setGoogleCon={setGoogleCon} data={data} dataUser={dataUser} error={error} isLoaded={isLoaded}/>} />
                 <Route path="/showPayment" element={<ShowPayment  googleCon={googleCon} setGoogleCon={setGoogleCon} data={data} error={error} isLoaded={isLoaded}/>} />
+                <Route path="/editAnnonce/:type/:id" element={<EditAnnonce />} />
             </Routes>
             </Suspense>
             {(isFooter && !isShowAnnonce) && <Footer data={data} error={error} />}
-            {location.pathname !== '/chat' && <ChatBot />}
+            {location.pathname === '/' && <ChatBot />}
         </>
     );
 }

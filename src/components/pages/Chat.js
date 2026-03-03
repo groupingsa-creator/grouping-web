@@ -18,11 +18,15 @@ import ChatSend from '../ChatSend';
 import ChatReceive from '../ChatReceive';
 import io from 'socket.io-client';
 import DOMPurify from 'dompurify';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faMicrophone, faKeyboard, faExclamationCircle } from '@fortawesome/free-solid-svg-icons';
 import useUserSession from '../useUserSession';
 import { getToken } from '../sessionManager';
 
+const speechSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
 function Chat() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading, setNbnotif } = useUserSession();
   const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
@@ -42,11 +46,20 @@ function Chat() {
   const [notifsLoaded, setNotifsLoaded] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+  const [conversationFilter, setConversationFilter] = useState('all');
   const [isRecording, setIsRecording] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pendingMedia, setPendingMedia] = useState(null); // { file, type, previewUrl }
   const [previewImage, setPreviewImage] = useState(null); // URL de l'image à prévisualiser
+  const [mobileChatOpen, setMobileChatOpen] = useState(false); // Mobile: show chat panel instead of list
+  const [showMicModal, setShowMicModal] = useState(false);
+  const [isDictating, setIsDictating] = useState(false);
+  const [dictateError, setDictateError] = useState(null);
   const mediaRecorderRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const commandFiredRef = useRef(false);
+  const manualStopRef = useRef(false);
   const audioChunksRef = useRef([]);
   const fileInputRef = useRef(null);
   const token = getToken();
@@ -252,13 +265,25 @@ function Chat() {
     setSortedConversations(sorted);
   }, [conversations]); // Re-trier uniquement si l'état conversations change
 
-  // Filtrer les conversations selon la recherche
-  const filteredConversations = searchQuery.trim()
-    ? sortedConversations.filter((conv) =>
-        conv.user?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        conv.messages?.[conv.messages.length - 1]?.text?.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : sortedConversations;
+  // Filtrer les conversations selon la recherche et le filtre actif
+  const filteredConversations = sortedConversations.filter((conv) => {
+    // Filtre par recherche
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      const nameMatch = conv.user?.name?.toLowerCase().includes(query);
+      const msgMatch = conv.messages?.[conv.messages.length - 1]?.text?.toLowerCase().includes(query);
+      if (!nameMatch && !msgMatch) return false;
+    }
+    // Filtre par type
+    if (conversationFilter === 'unread') {
+      const lastMsg = conv.messages?.[conv.messages.length - 1];
+      return lastMsg && lastMsg.senderId !== user?.uid && !lastMsg.read;
+    }
+    if (conversationFilter === 'online') {
+      return onlineUsers.includes(conv.user?._id);
+    }
+    return true;
+  });
 
   // **Fonction pour envoyer un message au serveur websocket**
 /*   const sendMessageToServer = async (receiverId, text) => {
@@ -446,6 +471,7 @@ function Chat() {
   useEffect(() => {
     if (user && dataAllAnnounces && Object.keys(dataAllAnnounces).length > 0 && !!conversations && !openChatClicked) {
       setOpenChat(true)
+      setMobileChatOpen(true)
       const findUserAndMessagesById = (id) => {
         const result = conversations.find((item) => item.user?._id === id);
         if (result) {
@@ -653,6 +679,141 @@ function Chat() {
     }
   };
 
+  // Ouvrir le modal et choisir "Enregistrer un audio"
+  const handleRecordAudio = () => {
+    setShowMicModal(false);
+    toggleRecording();
+  };
+
+  // Choisir "Dicter le message" (Speech-to-Text) avec commandes vocales
+  const handleDictate = () => {
+    setShowMicModal(false);
+    setDictateError(null);
+    commandFiredRef.current = false;
+    manualStopRef.current = false;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.lang = i18n.language === 'fr' ? 'fr-FR' : 'en-US';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognitionRef.current = recognition;
+
+    recognition.onresult = (event) => {
+      if (commandFiredRef.current) return;
+
+      let finalTranscript = '';
+      let interimTranscript = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const text = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += text;
+        } else {
+          interimTranscript += text;
+        }
+      }
+
+      const fullText = finalTranscript + interimTranscript;
+      const lower = fullText.toLowerCase().trim();
+
+      // Commande "Grouping supprime" — efface tout et continue la dictée
+      if (lower.includes('grouping supprime') || lower.includes('grouping delete')) {
+        commandFiredRef.current = true;
+        textareaRef.current.value = '';
+        recognition.stop();
+        setTimeout(() => {
+          commandFiredRef.current = false;
+          try { recognition.start(); } catch(e) {}
+        }, 200);
+        return;
+      }
+
+      // Commande "Grouping envoie" — envoie le message et continue la dictée
+      if (lower.includes('grouping envoie') || lower.includes('grouping send')) {
+        commandFiredRef.current = true;
+        const cleanText = fullText
+          .replace(/grouping envoie/gi, '')
+          .replace(/grouping send/gi, '')
+          .trim();
+        recognition.stop();
+        if (cleanText.length === 0) {
+          textareaRef.current.value = '';
+          setDictateError(t('chat.dictateEmptyError'));
+          setTimeout(() => setDictateError(null), 4000);
+        } else {
+          addMessageToUser(currentUserReceiver, cleanText);
+          textareaRef.current.value = '';
+        }
+        // Relancer la dictée après l'envoi
+        setTimeout(() => {
+          commandFiredRef.current = false;
+          try { recognition.start(); } catch(e) {}
+        }, 200);
+        return;
+      }
+
+      // Commande "Grouping stop" — arrête la dictée
+      if (lower.includes('grouping stop')) {
+        commandFiredRef.current = true;
+        manualStopRef.current = true;
+        recognition.stop();
+        recognitionRef.current = null;
+        setIsDictating(false);
+        // Nettoyer la commande du textarea
+        const cleanText = fullText.replace(/grouping stop/gi, '').trim();
+        textareaRef.current.value = cleanText;
+        return;
+      }
+
+      // Commande "Grouping accueil" — arrête et redirige vers l'accueil
+      if (lower.includes('grouping accueil') || lower.includes('grouping home')) {
+        commandFiredRef.current = true;
+        manualStopRef.current = true;
+        recognition.stop();
+        recognitionRef.current = null;
+        setIsDictating(false);
+        navigate('/');
+        return;
+      }
+
+      // Pas de commande : afficher le texte dicté
+      textareaRef.current.value = fullText;
+    };
+
+    // Auto-restart : la dictée ne s'arrête que sur commande ou clic micro
+    recognition.onend = () => {
+      if (manualStopRef.current) return;
+      // Redémarrer automatiquement si pas d'arrêt manuel
+      commandFiredRef.current = false;
+      setTimeout(() => {
+        if (recognitionRef.current === recognition && !manualStopRef.current) {
+          try { recognition.start(); } catch(e) {}
+        }
+      }, 200);
+    };
+
+    recognition.onerror = (e) => {
+      // En cas d'erreur fatale (pas "no-speech"), arrêter
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        manualStopRef.current = true;
+        recognitionRef.current = null;
+        setIsDictating(false);
+      }
+    };
+
+    recognition.start();
+    setIsDictating(true);
+  };
+
+  const stopDictation = () => {
+    manualStopRef.current = true;
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
+    setIsDictating(false);
+  };
+
   //ouverture du chat
   const handleOpenChat = (user1, messages) =>{
 
@@ -668,6 +829,7 @@ function Chat() {
     setMessages(messages)
     setCurrentUserReceiver(user1)
     setOpenChatClicked(true)
+    setMobileChatOpen(true)
 
     // Marquer les messages comme lus
     if (token && user1?._id) {
@@ -691,8 +853,13 @@ function Chat() {
     navigate(-1); // -1 revient à la page précédente
   };
 
+  const handleMobileBack = () => {
+    setMobileChatOpen(false);
+    setOpenChat(false);
+  };
+
   return (
-    <div className='Chat'>
+    <div className={`Chat${mobileChatOpen ? ' mobile-chat-open' : ''}`}>
       <div className='Chat_left'>
         <div className='Chat_left_top'>
           <div className='goBack' onClick={goBack}>
@@ -703,7 +870,22 @@ function Chat() {
         <div className='Chat_left_search'>
           <div className='Chat_left_search_inside'>
             <input type='text' placeholder={t('chat.search')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
-            <img src={filtre_chat} alt='Retour'/>
+            <div className='Chat_left_search_inside_filter'>
+              <img src={filtre_chat} alt='Filtre' onClick={() => setShowFilterDropdown(!showFilterDropdown)}/>
+              {showFilterDropdown && (
+                <div className='Chat_left_search_inside_filter_dropdown'>
+                  <div className={`Chat_left_search_inside_filter_dropdown_item ${conversationFilter === 'all' ? 'active' : ''}`} onClick={() => { setConversationFilter('all'); setShowFilterDropdown(false); }}>
+                    {t('chat.filterAll')}
+                  </div>
+                  <div className={`Chat_left_search_inside_filter_dropdown_item ${conversationFilter === 'unread' ? 'active' : ''}`} onClick={() => { setConversationFilter('unread'); setShowFilterDropdown(false); }}>
+                    {t('chat.filterUnread')}
+                  </div>
+                  <div className={`Chat_left_search_inside_filter_dropdown_item ${conversationFilter === 'online' ? 'active' : ''}`} onClick={() => { setConversationFilter('online'); setShowFilterDropdown(false); }}>
+                    {t('chat.filterOnline')}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
         <div className='Chat_left_notification'>
@@ -802,6 +984,11 @@ function Chat() {
         openChat ?
         <div className='Chat_right'>
           <div className='Chat_right_top'>
+            <button className='chat-mobile-back' onClick={handleMobileBack}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
             <img
               src={(dataAllAnnounces && !openChatClicked) ? (dataAllAnnounces?.user?.photo || tofProfil)  : (currentUserReceiver?.photo || tofProfil)}
               alt='icon receiver'
@@ -847,6 +1034,12 @@ function Chat() {
               }
             </div>
           </div>
+          {dictateError && (
+            <div className='dictate-error'>
+              <FontAwesomeIcon icon={faExclamationCircle} />
+              <span>{dictateError}</span>
+            </div>
+          )}
           <form className='Chat_right_bottom' onSubmit={e => sendMessage(e)}>
             <div className='Chat_right_bottom_1'>
               <input type="file" ref={fileInputRef} hidden accept="image/png,image/jpeg,image/jpg,application/pdf" onChange={handleFileSelect}/>
@@ -856,11 +1049,12 @@ function Chat() {
               <textarea ref={textareaRef} name='text' placeholder={t('chat.enterMessage')}
                 onKeyPress={handleKeyPress} disabled={!(openChatClicked || user?.uid !== dataAllAnnounces?.user._id)}></textarea>
               {isRecording && <span className='recording-indicator'></span>}
-              <svg xmlns="http://www.w3.org/2000/svg" width="13.018" height="20.785" viewBox="0 0 13.018 20.785" onClick={toggleRecording} style={{ cursor: 'pointer' }} className={isRecording ? 'recording' : ''}>
+              {isDictating && <span className='dictating-indicator'></span>}
+              <svg xmlns="http://www.w3.org/2000/svg" width="13.018" height="20.785" viewBox="0 0 13.018 20.785" onClick={() => { if (isRecording) toggleRecording(); else if (isDictating) stopDictation(); else setShowMicModal(true); }} style={{ cursor: 'pointer' }} className={isRecording ? 'recording' : isDictating ? 'dictating' : ''}>
                 <g id="Groupe_344" data-name="Groupe 344" transform="translate(1 1)">
-                  <rect id="Rectangle_114" data-name="Rectangle 114" width="4.677" height="13.021" rx="2.339" transform="translate(3.17)" fill={isRecording ? "#ff4444" : "#033e8c"} stroke={isRecording ? "#ff4444" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                  <path id="Tracé_292" data-name="Tracé 292" d="M2875.391,5761.091a5.5,5.5,0,0,1-5.509,5.493h0a5.5,5.5,0,0,1-5.509-5.493" transform="translate(-2864.373 -5749.739)" fill="none" stroke={isRecording ? "#ff4444" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                  <line id="Ligne_148" data-name="Ligne 148" y1="1.94" transform="translate(5.509 16.845)" fill="none" stroke={isRecording ? "#ff4444" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                  <rect id="Rectangle_114" data-name="Rectangle 114" width="4.677" height="13.021" rx="2.339" transform="translate(3.17)" fill={isRecording ? "#ff4444" : isDictating ? "#1572EC" : "#033e8c"} stroke={isRecording ? "#ff4444" : isDictating ? "#1572EC" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                  <path id="Tracé_292" data-name="Tracé 292" d="M2875.391,5761.091a5.5,5.5,0,0,1-5.509,5.493h0a5.5,5.5,0,0,1-5.509-5.493" transform="translate(-2864.373 -5749.739)" fill="none" stroke={isRecording ? "#ff4444" : isDictating ? "#1572EC" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                  <line id="Ligne_148" data-name="Ligne 148" y1="1.94" transform="translate(5.509 16.845)" fill="none" stroke={isRecording ? "#ff4444" : isDictating ? "#1572EC" : "#033e8c"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
                 </g>
               </svg>
             </div>
@@ -905,6 +1099,21 @@ function Chat() {
           <div>{t('chat.clickConversation')}</div>
         </div>
       }
+      {showMicModal && (
+        <div className="mic-modal-overlay" onClick={() => setShowMicModal(false)}>
+          <div className="mic-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{t('chat.micModalTitle')}</h3>
+            <button className="mic-modal-btn mic-modal-btn-audio" onClick={handleRecordAudio}>
+              <FontAwesomeIcon icon={faMicrophone} /> {t('chat.recordAudio')}
+            </button>
+            {speechSupported && (
+              <button className="mic-modal-btn mic-modal-btn-dictate" onClick={handleDictate}>
+                <FontAwesomeIcon icon={faKeyboard} /> {t('chat.dictateMessage')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {previewImage && (
         <div className='image-preview-modal' onClick={() => setPreviewImage(null)}>
           <div className='image-preview-modal_content' onClick={(e) => e.stopPropagation()}>

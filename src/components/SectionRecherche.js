@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next';
 
 const containerStyle = { width: '100%', height: '500px' };
 
-function SectionRecherche(props) {
+function SectionRecherche({ getville1, pays, villes, mode, onHide, show, ...modalProps }) {
   const { t } = useTranslation();
-  const isConteneur = props.mode === 'conteneurs';
+  const isConteneur = mode === 'conteneurs';
   const [paysVilles, setPaysVilles] = useState([]);
   const [paysList, setPaysList] = useState([]);
   const [selectedDepartPaysId, setSelectedDepartPaysId] = useState(null);
@@ -21,23 +21,23 @@ function SectionRecherche(props) {
   //const isLoaded  = props.isLoaded;
 
   useEffect(() => {
-    if (props.pays.length > 0 && props.villes.length > 0) {
-        const mappedPaysVilles = props.pays.map((p) => ({
+    if (pays.length > 0 && villes.length > 0) {
+        const mappedPaysVilles = pays.map((p) => ({
             pays: p.name,
-            villes: props.villes.filter(v => v.country_id === p._id).map(v => v.name)
+            villes: villes.filter(v => v.country_id === p._id).map(v => v.name)
         }));
         setPaysVilles(mappedPaysVilles);
 
-        const mappedPaysList = props.pays.map((item, index) => ({ id: index + 1, ville: item.name }));
+        const mappedPaysList = pays.map((item, index) => ({ id: index + 1, ville: item.name }));
         setPaysList(mappedPaysList);
     }
-}, [props.pays, props.villes]);
+}, [pays, villes]);
   const handleSelectDepartPays = (selectedId) => {
     setSelectedDepartPaysId(selectedId);
     const selectedPays = paysVilles[selectedId - 1];
     setFilteredDepartVilles(selectedPays ? selectedPays.villes.map((ville, index) => ({ id: index + 1, ville })) : []);
     setSelectedDepartVilleId(null);
-    props.getville1(null)
+    getville1(null)
     // Clear errors related to departure country
     setErrors(prevErrors => ({ ...prevErrors, departPays: '', departVille: '' }));
     // En mode conteneur, valider directement après sélection du pays
@@ -58,11 +58,11 @@ const handleSubmit = () => {
   if (isConteneur) {
     // En mode conteneur, retourner le nom du pays
     const selectedPays = paysList.find(p => p.id === selectedDepartPaysId);
-    props.getville1(selectedPays ? { ville: selectedPays.ville } : null);
+    getville1(selectedPays ? { ville: selectedPays.ville } : null);
   } else {
-    props.getville1(filteredDepartVilles[selectedDepartVilleId-1])
+    getville1(filteredDepartVilles[selectedDepartVilleId-1])
   }
-  props.onHide()
+  onHide()
 }
 
 
@@ -75,7 +75,8 @@ const handleSubmit = () => {
 
   return (
     <Modal
-      {...props}
+      show={show}
+      onHide={onHide}
       size="lg"
       aria-labelledby="contained-modal-title-vcenter"
       centered
@@ -115,7 +116,7 @@ const handleSubmit = () => {
                         )}
                     </div>
                     <div className='button_recherche'>
-                      <button className="btn submit annul" type="button" onClick={props.onHide}>
+                      <button className="btn submit annul" type="button" onClick={onHide}>
                           <span>{t('common.cancel')}</span>
                       </button>
                       

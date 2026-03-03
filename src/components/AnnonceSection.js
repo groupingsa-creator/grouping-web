@@ -1,14 +1,46 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import Slider from "react-slick";
 import { format } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
 import CardAnnonceContainer from './CardAnnonceContainer';
 import { useTranslation } from 'react-i18next';
+import { getToken } from './sessionManager';
 
 function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCard }) {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === 'en' ? enUS : fr;
+    const [likesData, setLikesData] = useState({});
+    const token = getToken();
+
+    useEffect(() => {
+        if (!token || !data || data.length === 0) return;
+        const ids = data.map(item => item._id);
+        fetch(`${process.env.REACT_APP_API_URL}/api/like/counts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ announcementIds: ids })
+        })
+        .then(res => res.json())
+        .then(result => { if (result.status === 0) setLikesData(result.likes || {}); })
+        .catch(() => {});
+    }, [data, token]);
+
+    const handleLike = useCallback((id) => {
+        if (!token) return;
+        fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ announcementId: id })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.status === 0) {
+                setLikesData(prev => ({ ...prev, [id]: { count: result.count, liked: result.liked } }));
+            }
+        })
+        .catch(() => {});
+    }, [token]);
     function getPortByIndex(arr, num) {
       if (arr.length === 0) return null; // Vérifier que le tableau n'est pas vide
       const index = num % arr.length; // Calculer l'index avec le modulo
@@ -43,12 +75,19 @@ function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCar
                     codeStartCity={item.startCity2?.code}
                     nameEndCity={item.endCity2?.name}
                     codeEndCity={item.endCity2?.code}
+                    countryStart={item.startCity2?.country}
+                    countryEnd={item.endCity2?.country}
                     dateDepart={dateDepart}
                     date={item.date}
                     _id={item._id}
                     index={index}
                     kilosCount={item.kilosCount}
                     company={item.company}
+                    transitaire={item.transitaire}
+                    views={item.views}
+                    likes={likesData[item._id]?.count}
+                    liked={likesData[item._id]?.liked}
+                    onLike={token ? handleLike : undefined}
                   />
                 );
               })}
@@ -67,12 +106,19 @@ function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCar
                   codeStartCity={item.startCity2?.code}
                   nameEndCity={item.endCity2?.name}
                   codeEndCity={item.endCity2?.code}
+                  countryStart={item.startCity2?.country}
+                  countryEnd={item.endCity2?.country}
                   dateDepart={dateDepart}
                   date={item.date}
                   _id={item._id}
                   index={index}
                   kilosCount={item.kilosCount}
                   company={item.company}
+                  transitaire={item.transitaire}
+                  views={item.views}
+                  likes={likesData[item._id]?.count}
+                  liked={likesData[item._id]?.liked}
+                  onLike={token ? handleLike : undefined}
                 />
               );
             })}

@@ -8,6 +8,29 @@ $radius : 10px;
 $radius2 : 5px;
 $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
 
+$breakpoint-xs: 320px;
+$breakpoint-sm: 480px;
+$breakpoint-md: 1012px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-xxl: 1920px;
+
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
 .ShowProfil{
     width:100%;
     height: 100vh;
@@ -18,6 +41,12 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
         background: $color10;
         box-shadow: $shadow3;
         padding-top: 85px;
+        @include respond-to(xs) {
+            display: none;
+        }
+        @include respond-to(sm) {
+            display: none;
+        }
         &_top{
             min-height: 86px;
             width: 100%;
@@ -128,6 +157,16 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
         overflow: auto;
         padding: 50px;
         padding-top: 135px;
+        @include respond-to(xs) {
+            width: 100%;
+            padding: 15px;
+            padding-top: 100px;
+        }
+        @include respond-to(sm) {
+            width: 100%;
+            padding: 20px;
+            padding-top: 100px;
+        }
         h1{
             font-size: 22px;
             font-weight: bold;
@@ -135,6 +174,9 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
             display: flex;
             align-items: center;
             gap: 10px;
+            @include respond-to(xs) {
+                font-size: 18px;
+            }
         }
         &_success{
             margin-top: 15px;
@@ -149,6 +191,18 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
             margin-top: 40px;
             display: flex;
             gap: 60px;
+            @include respond-to(xs) {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+                margin-top: 25px;
+            }
+            @include respond-to(sm) {
+                flex-direction: column;
+                align-items: center;
+                gap: 35px;
+                margin-top: 30px;
+            }
             &_photo{
                 display: flex;
                 flex-direction: column;
@@ -216,6 +270,14 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
             &_info{
                 flex: 1;
                 max-width: 450px;
+                @include respond-to(xs) {
+                    max-width: 100%;
+                    width: 100%;
+                }
+                @include respond-to(sm) {
+                    max-width: 100%;
+                    width: 100%;
+                }
                 &_item{
                     margin-bottom: 25px;
                     label{
@@ -264,6 +326,12 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
                         }
                     }
                 }
+                &_googleInfo{
+                    font-size: 12px;
+                    color: $color7;
+                    font-style: italic;
+                    margin-top: -10px;
+                }
             }
         }
     }
@@ -306,6 +374,51 @@ $shadow3 : 0px 0px 8px rgba(0, 0, 0, 0.1);
                 outline: none;
                 border-color: $color1;
                 box-shadow: 0 0 0 3px rgba(3, 62, 140, 0.1);
+            }
+        }
+        &_error{
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border-radius: $radius2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        &_field{
+            margin-bottom: 15px;
+            label{
+                display: block;
+                font-size: 12px;
+                color: $color7;
+                font-weight: 600;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            &_input{
+                position: relative;
+                input{
+                    padding-right: 45px;
+                }
+            }
+            &_toggle{
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                border: none;
+                background: none;
+                cursor: pointer;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                svg{
+                    stroke: $color7;
+                }
+                &:hover svg{
+                    stroke: $color1;
+                }
             }
         }
         &_actions{

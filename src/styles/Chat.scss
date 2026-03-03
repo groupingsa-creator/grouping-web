@@ -13,6 +13,29 @@ $radius2 : 5px;
 $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
 
+$breakpoint-xs: 320px;
+$breakpoint-sm: 480px;
+$breakpoint-md: 1012px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-xxl: 1920px;
+
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
 .Chat{
     width: 100%;
     height: 100vh;
@@ -26,6 +49,14 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
         padding-top: 85px;
         overflow: hidden;
         overflow-y: auto;
+        @include respond-to(xs) {
+            width: 100%;
+            min-height: auto;
+        }
+        @include respond-to(sm) {
+            width: 100%;
+            min-height: auto;
+        }
         &_top{
             min-height: 31px;
             width: 100%;
@@ -63,9 +94,21 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                @include respond-to(xs) {
+                    width: 100%;
+                }
+                @include respond-to(sm) {
+                    width: 100%;
+                }
                 input{
                     width: 295px;
                     height: 37px;
+                    @include respond-to(xs) {
+                        width: calc(100% - 45px);
+                    }
+                    @include respond-to(sm) {
+                        width: calc(100% - 45px);
+                    }
                     padding-left: 15px;
                     border-radius: 5px;
                     border: 2px solid #1572ec54;
@@ -79,8 +122,38 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                         outline: none;
                     }
                 }
-                img{
-                    cursor: pointer;
+                &_filter{
+                    position: relative;
+                    img{
+                        cursor: pointer;
+                    }
+                    &_dropdown{
+                        position: absolute;
+                        top: 100%;
+                        right: 0;
+                        margin-top: 8px;
+                        background: #fff;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+                        z-index: 10;
+                        min-width: 150px;
+                        overflow: hidden;
+                        &_item{
+                            padding: 10px 16px;
+                            font-size: 14px;
+                            color: #333;
+                            cursor: pointer;
+                            transition: background 0.2s;
+                            &:hover{
+                                background: #f0f4ff;
+                            }
+                            &.active{
+                                background: #e0eaff;
+                                color: $color3;
+                                font-weight: bold;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -111,6 +184,12 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                 &_item{
                     width: 370px;
                     height: 110px;
+                    @include respond-to(xs) {
+                        width: 100%;
+                    }
+                    @include respond-to(sm) {
+                        width: 100%;
+                    }
                     text-align: center;
                     display: flex;
                     padding: 15px;
@@ -187,9 +266,23 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
     &_right{
         width: calc(100% - 394px);
         padding-top: 85px;
+        @include respond-to(xs) {
+            width: 100%;
+            display: none;
+        }
+        @include respond-to(sm) {
+            width: 100%;
+            display: none;
+        }
         &_in{
             height: 100vh;
             width: calc(100% - 394px);
+            @include respond-to(xs) {
+                display: none;
+            }
+            @include respond-to(sm) {
+                display: none;
+            }
             background-image: url('../assets/groupingMove.svg');
             background-size: 100%;
             background-position: 0 0;
@@ -249,11 +342,23 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
             background-position: 0 0;
             animation: moveBackground 10s linear infinite;
             background-color: #d9e8f5;
+            @include respond-to(xs) {
+                animation: none;
+            }
+            @include respond-to(sm) {
+                animation: none;
+            }
             &_inside{
                 height: 100%;
                 overflow: hidden;
                 overflow-y: auto;
                 padding: 30px;
+                @include respond-to(xs) {
+                    padding: 10px;
+                }
+                @include respond-to(sm) {
+                    padding: 15px;
+                }
                 display: flex;
                 flex-direction: column-reverse;
                 justify-content: flex-start;
@@ -284,6 +389,14 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                             min-height: 43px;
                             min-width: 100px;
                             max-width: 700px;
+                            @include respond-to(xs) {
+                                max-width: 85%;
+                                min-width: 60px;
+                                font-size: 15px;
+                            }
+                            @include respond-to(sm) {
+                                max-width: 80%;
+                            }
                             display: flex;
                             flex-direction: column;
                             align-items: flex-end;
@@ -308,6 +421,14 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                             min-height: 43px;
                             min-width: 100px;
                             max-width: 700px;
+                            @include respond-to(xs) {
+                                max-width: 85%;
+                                min-width: 60px;
+                                font-size: 15px;
+                            }
+                            @include respond-to(sm) {
+                                max-width: 80%;
+                            }
                             display: flex;
                             flex-direction: column;
                             align-items: flex-end;
@@ -353,6 +474,14 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                     border: 0;
                     font-size: 20px;
                     background-color: #d9e8f550;
+                    @include respond-to(xs) {
+                        font-size: 14px;
+                        min-height: auto;
+                    }
+                    @include respond-to(sm) {
+                        font-size: 14px;
+                        min-height: auto;
+                    }
                     &::placeholder{
                         color: $color1;
                     }
@@ -366,6 +495,12 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                     position: absolute;
                     right: 25px;
                     top: 15px;
+                    @include respond-to(xs) {
+                        right: 7px;
+                    }
+                    @include respond-to(sm) {
+                        right: 7px;
+                    }
                 }
             }
             &_3{
@@ -383,6 +518,52 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
                     border-radius: 15px;
                 }
             }
+        }
+    }
+    // Mobile toggle: when a conversation is open on small screens
+    &.mobile-chat-open{
+        @include respond-to(xs) {
+            .Chat_left{ display: none; }
+            .Chat_right{ display: block; }
+        }
+        @include respond-to(sm) {
+            .Chat_left{ display: none; }
+            .Chat_right{ display: block; }
+        }
+    }
+}
+
+// Mobile back button in chat header
+.chat-mobile-back{
+    display: none;
+    @include respond-to(xs) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 35px;
+        height: 35px;
+        border: none;
+        background: rgba(255,255,255,0.15);
+        border-radius: 8px;
+        margin-right: 10px;
+        cursor: pointer;
+        svg{
+            color: #fff;
+        }
+    }
+    @include respond-to(sm) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 35px;
+        height: 35px;
+        border: none;
+        background: rgba(255,255,255,0.15);
+        border-radius: 8px;
+        margin-right: 10px;
+        cursor: pointer;
+        svg{
+            color: #fff;
         }
     }
 }
@@ -425,6 +606,9 @@ $shadow2 : 0px 0px 4px rgba($color: #000000, $alpha: 0.1);
 svg.recording{
     animation: pulse-mic 1s ease-in-out infinite;
 }
+svg.dictating{
+    animation: pulse-mic 1s ease-in-out infinite;
+}
 .recording-indicator{
     position: absolute;
     right: 42px;
@@ -432,6 +616,16 @@ svg.recording{
     width: 8px;
     height: 8px;
     background: #ff4444;
+    border-radius: 50%;
+    animation: blink-rec 1s ease-in-out infinite;
+}
+.dictating-indicator{
+    position: absolute;
+    right: 42px;
+    top: 15px;
+    width: 8px;
+    height: 8px;
+    background: #1572EC;
     border-radius: 50%;
     animation: blink-rec 1s ease-in-out infinite;
 }
@@ -593,6 +787,80 @@ svg.recording{
     }
     img{
         width: 22px;
+    }
+}
+
+// Dictate error message
+.dictate-error{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    color: #ff4444;
+    font-size: 13px;
+    font-weight: 600;
+    animation: fadeInError 0.3s ease;
+    svg{
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+}
+@keyframes fadeInError{
+    from{ opacity: 0; transform: translateY(5px); }
+    to{ opacity: 1; transform: translateY(0); }
+}
+
+// Mic modal
+.mic-modal-overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mic-modal{
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    width: 300px;
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    h3{
+        font-size: 16px;
+        font-weight: 700;
+        color: #033E8C;
+        text-align: center;
+        margin: 0;
+    }
+    &-btn{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        &-audio{
+            background: #033E8C;
+            color: white;
+            &:hover{ background: #022b63; }
+        }
+        &-dictate{
+            background: #D9E8F5;
+            color: #033E8C;
+            &:hover{ background: #c5ddef; }
+        }
     }
 }
 

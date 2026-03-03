@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React from 'react';
 import '../styles/AnnonceConteneur.scss';
 import plane from "../assets/plane.svg";
 import container from "../assets/container.svg";
@@ -18,82 +18,47 @@ import { useTranslation } from 'react-i18next';
 
 function AnnonceConteneur({ data, error, isLoaded }) {
   const { t } = useTranslation();
-  const [slidesToShow, setSlidesToShow] = useState(3); // Valeur par défaut
-
   const port = [port1, port2, port3, port4];
   const aero = [aero1 , aero2, aero3]
 
-  const updateSlidesToShow = useCallback(() => {
-    const width = window.innerWidth;
-    if (width <= 480) {
-      setSlidesToShow(1);
-    } else if (width <= 768) {
-      setSlidesToShow(2);
-    } else {
-      setSlidesToShow(3);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Initial call to set slidesToShow based on current window size
-    updateSlidesToShow();
-
-    // Listener to update slidesToShow on window resize
-    window.addEventListener("resize", updateSlidesToShow);
-
-    // Cleanup listener on component unmount
-    return () => window.removeEventListener("resize", updateSlidesToShow);
-  }, [updateSlidesToShow]);
-
   // Les paramètres du slider
   const settings = {
-    className: "slider variable-width",
     dots: true,
     infinite: true,
     slidesToShow: 3,
     slidesToScroll: 1,
     autoplay: true,
-    speed: 2000,
+    speed: 800,
     autoplaySpeed: 5000,
-    cssEase: "linear",
+    cssEase: "ease-in-out",
     pauseOnHover: true,
-    /* fade: true, */
-    waitForAnimate: false
-    ,
+    waitForAnimate: true,
     responsive: [
       {
         breakpoint: 1024,
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 2,
           slidesToScroll: 1,
-          infinite: true,
-          dots: true
         }
       },
       {
-        breakpoint: 600,
+        breakpoint: 768,
         settings: {
           slidesToShow: 1,
           slidesToScroll: 1,
-          initialSlide: 2
+          centerMode: true,
+          centerPadding: '30px',
         }
       },
       {
         breakpoint: 480,
         settings: {
           slidesToShow: 1,
-          slidesToScroll: 1
-        }
-      },
-      {
-        breakpoint: 320,
-        settings: {
-          slidesToShow: 1,
           slidesToScroll: 1,
-          fade: true
+          centerMode: false,
         }
       }
-    ] /* */
+    ]
   };
   // const [chemin, setChemin] = useState('');
 

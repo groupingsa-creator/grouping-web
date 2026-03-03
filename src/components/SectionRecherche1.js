@@ -61,7 +61,12 @@ function SectionRecherche1(props) {
           !pays.villes.includes(villeToRemove.ville)
         );
       };
-    
+
+      // Fonction pour supprimer le pays par son nom (mode conteneur)
+      const removeCountryByName = (villesPays, countryToRemove) => {
+        return villesPays.filter(pays => pays.pays !== countryToRemove.ville);
+      };
+
       // Vérifie si les props `pays` et `villes` sont définies et ont des éléments
       if (props.pays.length > 0 && props.villes.length > 0) {
         // Créer le tableau des pays avec leurs villes correspondantes
@@ -69,10 +74,12 @@ function SectionRecherche1(props) {
           pays: p.name,
           villes: props.villes.filter(v => v.country_id === p._id).map(v => v.name),
         }));
-    
+
         // Si une ville de départ est sélectionnée, supprimer le pays correspondant avant de setter
         if (props.villeDep) {
-          mappedPaysVilles = removeCountryByCity(mappedPaysVilles, props.villeDep);
+          mappedPaysVilles = isConteneur
+            ? removeCountryByName(mappedPaysVilles, props.villeDep)
+            : removeCountryByCity(mappedPaysVilles, props.villeDep);
         }
     
         // Met à jour le state `paysVilles` après suppression

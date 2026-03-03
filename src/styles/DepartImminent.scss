@@ -13,7 +13,7 @@ $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -35,6 +35,19 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
    }
 }
 
+// Mixin pour la troncature de texte sur une ligne
+@mixin text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Classes pour les drapeaux (responsive)
+.flag-icon-avion { margin-right: 5px; font-size: clamp(10px, 1.8vw, 14px); }
+.flag-icon-bateau { margin-right: 0; font-size: clamp(16px, 3vw, 24px); }
+.flag-icon-avion-sm { margin-right: 4px; font-size: clamp(9px, 1.5vw, 12px); }
+.flag-icon-bateau-sm { margin-right: 0; font-size: clamp(12px, 2.2vw, 18px); }
+
 .DepartImminent{
     padding-top: 20px;
     padding-bottom: 50px;
@@ -48,7 +61,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         @include respond-to(xs) {
             width: 90%;
         }
-    
+
         @include respond-to(sm) {
             width: 90%;
         }
@@ -57,25 +70,9 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             justify-content: space-between;
             align-items: last baseline;
             span.title{
-                font-size: 30px;
+                font-size: clamp(15px, 3.5vw, 30px);
                 color: $color1;
                 font-weight: 700;
-                @include respond-to(xs) {
-                    font-size: 15px;
-                }
-            
-                @include respond-to(sm) {
-                    font-size: 15px;
-                }
-            
-                @include respond-to(md) {
-                }
-            
-                @include respond-to(lg) {
-                }
-            
-                @include respond-to(xl) {
-                }
             }
             img{
                 height: 22px;
@@ -84,25 +81,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             .filter{
                 width: 200px;
                 color: $color1 !important;
-                font-size: 18px;
+                font-size: clamp(14px, 2.2vw, 18px);
                 font-weight: 900;
                 cursor: pointer;
                 display: flex;
                 justify-content: space-between;
+                align-items: center;
                 @include respond-to(xs) {
-                    font-size: 15px;
                     width: 145px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                }
-            
-                @include respond-to(sm) {
-                    font-size: 15px;
-                    width: 200px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
                 }
             }
         }
@@ -113,10 +99,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             @include respond-to(xs) {
                 flex-wrap: wrap;
             }
-        
+
             @include respond-to(sm) {
                 flex-wrap: wrap;
             }
+            // =============================================
+            // CARTE GAUCHE (PRINCIPALE)
+            // =============================================
             &_left{
                 width: calc(50% - 10px);
                 height: auto;
@@ -125,7 +114,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 @include respond-to(xs) {
                     width: 100%;
                 }
-            
+
                 @include respond-to(sm) {
                     width: 100%;
                 }
@@ -135,8 +124,6 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     padding-top: 13px;
                     padding-left: 10px;
                     padding-right: 10px;
-                    // background: url('../assets/departImmin1.webp');
-                    // background-size: cover;
                     &_container{
                         background: url('../assets/GSEZ-Port.webp');
                         background-size: cover;
@@ -145,54 +132,39 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         background: url('../assets/departImmin1.webp');
                         background-size: cover;
                     }
+                    // --- Section date de départ ---
                     &1{
                         .dateDepart{
                             background: white;
-                            width: 350px;
+                            width: fit-content;
+                            max-width: 100%;
                             height: 37px;
-                            min-width: 330px;
                             padding-left: 5px;
-                            padding-right: 2px;
+                            padding-right: 8px;
                             border-radius: $radius2;
                             display: flex;
                             align-items: center;
-                            @include respond-to(xs) {
-                                width: auto;
-                                max-width: 100%;
-                                min-width: unset;
-                            }
-                            @include respond-to(sm) {
-                                width: auto;
-                                max-width: 100%;
-                                min-width: unset;
-                            }
+                            min-width: 0;
                             img{
                                 margin-right: 5px;
-                                height: 22px;
-                                @include respond-to(xs) {
-                                    height: 20px;
-                                }
-                                @include respond-to(sm) {
-                                    height: 20px;
-                                }
+                                height: clamp(18px, 3vw, 22px);
+                                flex-shrink: 0;
                             }
                             span{
-                                font-size: 18px;
+                                font-size: clamp(14px, 2.5vw, 18px);
                                 font-weight: 900;
                                 color: $color1;
-                                @include respond-to(xs) {
-                                    font-size: 14px;
-                                }
-                                @include respond-to(sm) {
-                                    font-size: 14px;
-                                }
+                                @include text-truncate;
                             }
                             &_D{
                                 margin-left: 4px;
+                                @include text-truncate;
+                                flex: 1;
+                                min-width: 0;
                             }
                         }
-
                     }
+                    // --- Section badge kilos / départ imminent ---
                     &Kilo{
                         padding-top: 10px;
                         display: flex;
@@ -206,14 +178,8 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                            font-size: 16px;
-                            @include respond-to(xs) {
-                                font-size: 14px;
-                            }
-                        
-                            @include respond-to(sm) {
-                                font-size: 14px;
-                            }
+                            font-size: clamp(13px, 2.2vw, 16px);
+                            @include text-truncate;
                             &-dI{
                                 background: $color;
                                 margin-left: 10px;
@@ -221,19 +187,19 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             .kilo_number{
                                 margin-right: 3px !important;
                             }
-
                         }
                     }
+                    // --- Section route (départ → arrivée) ---
                     &2{
                         margin-top: 200px;
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        
+
                         @include respond-to(xs) {
                             margin-top: 173px;
                         }
-                    
+
                         @include respond-to(sm) {
                             margin-top: 173px;
                         }
@@ -242,7 +208,8 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             display: flex;
                             align-items: center;
                             justify-content: space-around;
-                            width: 418px;
+                            width: 100%;
+                            max-width: 418px;
                             &1{
                                 display: flex;
                                 align-items: center;
@@ -250,21 +217,20 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                 flex-direction: column;
                                 color: white;
                                 height: 78px;
+                                overflow: hidden;
+                                min-width: 0;
                                 &_ville{
-                                    font-size: 32px;
+                                    font-size: clamp(18px, 4vw, 32px);
                                     font-weight: 900;
                                     line-height: 30px;
-                                    @include respond-to(xs) {
-                                        font-size: 20px;
-                                    }
-                                
-                                    @include respond-to(sm) {
-                                        font-size: 20px;
-                                    }
+                                    @include text-truncate;
+                                    max-width: 140px;
                                 }
                                 &_trans{
-                                    font-size: 10px;
+                                    font-size: clamp(8px, 1.4vw, 10px);
                                     font-weight: 500;
+                                    @include text-truncate;
+                                    max-width: 140px;
                                 }
                             }
                             &2{
@@ -272,103 +238,56 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                 align-items: center;
                                 justify-content: space-around;
                                 height: 81px;
-                                width: 215px;
-                                @include respond-to(xs) {  
-                                    width: 110px;
-                                }
-                                @include respond-to(sm) {  
-                                    width: 110px;
-                                }
+                                width: clamp(100px, 30vw, 215px);
+                                flex-shrink: 1;
                                 &_spin1{
-                                    width: 14px;
-                                    height: 14px;
+                                    width: clamp(8px, 1.5vw, 14px);
+                                    height: clamp(8px, 1.5vw, 14px);
                                     border-radius: 50%;
                                     background: $color5;
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
-                                    @include respond-to(xs) {  
-                                        width: 8px;
-                                        height: 8px;
-                                    }
-                                    @include respond-to(sm) {  
-                                        width: 8px;
-                                        height: 8px;
-                                    }
+                                    flex-shrink: 0;
                                     &_in{
-                                        width: 8px;
-                                        height: 8px;
+                                        width: clamp(4px, 1vw, 8px);
+                                        height: clamp(4px, 1vw, 8px);
                                         border-radius: 50%;
                                         background: $color4;
-                                        @include respond-to(xs) {  
-                                            width: 4px;
-                                            height: 4px;
-                                        }
-                                        @include respond-to(sm) {  
-                                            width: 4px;
-                                            height: 4px;
-                                        }
                                     }
                                 }
                                 &_tiret{
                                     color: white;
                                     font-weight: 900;
-                                    font-size: 17px;
-                                    @include respond-to(xs) {  
-                                        font-size: 7px;
-                                    }
-                                    @include respond-to(sm) {  
-                                        font-size: 7px;
-                                    }
+                                    font-size: clamp(7px, 1.8vw, 17px);
                                 }
                                 &_vect{
-                                    height: 76px;
-                                    width: 76px;
+                                    height: clamp(36px, 8vw, 76px);
+                                    width: clamp(36px, 8vw, 76px);
                                     border-radius: 50%;
                                     background: white;
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
-                                    @include respond-to(xs) {  
-                                        height: 36px;
-                                        width: 36px;
-                                    }
-                                
-                                    @include respond-to(sm) {  
-                                        height: 36px;
-                                        width: 36px;
-                                    }
+                                    flex-shrink: 0;
                                     img{
-                                        height: 19.33px;
-                                        @include respond-to(xs) {
-                                            height: 11.61px;
-                                        }
-                                    
-                                        @include respond-to(sm) {
-                                            height: 11.61px;
-                                        }
+                                        height: clamp(11px, 2.5vw, 19px);
                                     }
                                 }
                                 &_spin2{
-                                    width: 14px;
-                                    height: 14px;
+                                    width: clamp(8px, 1.5vw, 14px);
+                                    height: clamp(8px, 1.5vw, 14px);
                                     border-radius: 50%;
                                     background: $color6;
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
-                                    @include respond-to(xs) {  
-                                        width: 8px;
-                                        height: 8px;
-                                    }
-                                    @include respond-to(sm) {  
-                                        width: 8px;
-                                        height: 8px;
-                                    }
+                                    flex-shrink: 0;
                                 }
                             }
                         }
                     }
+                    // --- Section metadata (compagnie + publié + vues) ---
                     &4{
                         padding-left: 10px;
                         padding-right: 10px;
@@ -376,44 +295,101 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         display: flex;
                         align-items: center;
                         justify-content: space-between;
+                        gap: 8px;
                         @include respond-to(xs) {
                             flex-wrap: wrap;
+                            margin-top: 15px;
+                            padding-left: 5px;
+                            padding-right: 5px;
+                            gap: 4px;
                         }
-                    
+
                         @include respond-to(sm) {
                             flex-wrap: wrap;
+                            margin-top: 20px;
+                            gap: 6px;
                         }
                         &_compagnie{
-                            width: 100px;
+                            flex-shrink: 0;
+                            max-width: 120px;
+                            width: auto;
                             display: flex;
                             align-items: center;
-                            justify-content: space-between;
+                            gap: 5px;
+                            min-width: 0;
+                            @include respond-to(xs) {
+                                max-width: 80px;
+                            }
                             span{
                                 padding-top: 5px;
-                                font-size: 12px;
+                                font-size: clamp(9px, 1.6vw, 12px);
                                 color: $color3;
                                 font-weight: 900;
+                                @include text-truncate;
+                                max-width: 80px;
+                                @include respond-to(xs) {
+                                    max-width: 50px;
+                                }
                             }
                             img{
-                                width: 28px;
+                                width: clamp(20px, 3.5vw, 28px);
+                                flex-shrink: 0;
                             }
                         }
                         &_dateVu{
                             padding-top: 5px;
                             display: flex;
                             align-items: center;
-                            justify-content: space-between;
-                            font-size: 12px;
-                            width: 230px;
+                            flex: 1;
+                            min-width: 0;
+                            gap: 6px;
+                            justify-content: flex-end;
+                            font-size: clamp(9px, 1.6vw, 12px);
                             color: white;
                             .point{
-                                font-size: 5px;
+                                font-size: clamp(3px, 0.7vw, 5px);
                                 color: white;
+                            }
+                            .dateVu-published{
+                                @include text-truncate;
+                                min-width: 0;
+                            }
+                            .dateVu-point,
+                            .dateVu-views,
+                            .dateVu-eye{
+                                flex-shrink: 0;
+                            }
+                            .dateVu-label{
+                                @include respond-to(xs) { display: none; }
+                                @include respond-to(sm) { display: none; }
+                            }
+                        }
+                        &_like{
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+                            cursor: pointer;
+                            padding-top: 5px;
+                            font-size: clamp(9px, 1.6vw, 12px);
+                            color: white;
+                            flex-shrink: 0;
+                            .heart{
+                                font-size: 16px;
+                                transition: .2s;
+                            }
+                            .liked{
+                                color: #e74c3c;
+                            }
+                            &:hover .heart{
+                                transform: scale(1.2);
                             }
                         }
                     }
                 }
             }
+            // =============================================
+            // CARTES DROITE (PETITES, 2x2)
+            // =============================================
             &_right{
                 height: 450px;
                 width: 50%;
@@ -423,10 +399,11 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 @include respond-to(xs) {
                     display: none;
                 }
-            
+
                 @include respond-to(sm) {
                     width: calc(100% - 10px);
                     margin-top: 10px;
+                    height: auto;
                 }
                 &_in{
                     padding-top: 13px;
@@ -436,6 +413,12 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     height: 220px;
                     border-radius: $radius;
                     overflow: hidden;
+                    @include respond-to(sm) {
+                        height: 180px;
+                        padding-top: 8px;
+                        padding-left: 7px;
+                        padding-right: 7px;
+                    }
                     &-a{
                         background: url('../assets/departImmin2.webp');
                         background-size: cover;
@@ -470,14 +453,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             background-size: cover;
                         }
                     }
-
-
+                    // --- Section date de départ (petites cartes) ---
                     &1{
                         .dateDepart{
                             background: white;
-                            max-width: 195px;
+                            max-width: 100%;
+                            width: fit-content;
+                            min-width: 0;
                             height: 17px;
-                            min-width: 168px;
                             padding-left: 5px;
                             padding-right: 2px;
                             border-radius: $radius2;
@@ -485,20 +468,25 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             align-items: center;
                             img{
                                 margin-right: 5px;
-                                height: 11px;
+                                height: clamp(9px, 1.4vw, 11px);
+                                flex-shrink: 0;
                             }
                             span{
                                 padding-top: 3px;
-                                font-size: 10px;
+                                font-size: clamp(8px, 1.3vw, 10px);
                                 font-weight: 900;
                                 color: $color1;
+                                @include text-truncate;
                             }
                             &_D{
                                 margin-left: 4px;
+                                @include text-truncate;
+                                flex: 1;
+                                min-width: 0;
                             }
                         }
-
                     }
+                    // --- Section badge kilos (petites cartes) ---
                     &Kilo{
                         padding-top: 10px;
                         display: flex;
@@ -513,7 +501,8 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             align-items: center;
                             justify-content: center;
                             padding-top: 2px;
-                            font-size: 10px;
+                            font-size: clamp(8px, 1.3vw, 10px);
+                            @include text-truncate;
                             &-dI{
                                 background: $color;
                                 margin-left: 10px;
@@ -521,20 +510,24 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             .kilo_number{
                                 margin-right: 2px !important;
                             }
-
                         }
                     }
+                    // --- Section route (petites cartes) ---
                     &2{
                         margin-top: 80px;
                         display: flex;
                         align-items: center;
                         justify-content: center;
+                        @include respond-to(sm) {
+                            margin-top: 50px;
+                        }
                         .departArrivee{
                             height: 36px;
                             display: flex;
                             align-items: center;
                             justify-content: space-around;
-                            width: 220px;
+                            width: 100%;
+                            max-width: 220px;
                             &1{
                                 display: flex;
                                 align-items: center;
@@ -542,14 +535,20 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                 flex-direction: column;
                                 color: white;
                                 height: 22px;
+                                overflow: hidden;
+                                min-width: 0;
                                 &_ville{
-                                    font-size: 16px;
+                                    font-size: clamp(12px, 2vw, 16px);
                                     font-weight: 900;
                                     line-height: 15px;
+                                    @include text-truncate;
+                                    max-width: 70px;
                                 }
                                 &_trans{
-                                    font-size: 10px;
+                                    font-size: clamp(7px, 1.1vw, 10px);
                                     font-weight: 500;
+                                    @include text-truncate;
+                                    max-width: 70px;
                                 }
                             }
                             &2{
@@ -557,7 +556,8 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                 align-items: center;
                                 justify-content: space-around;
                                 height: 36px;
-                                width: 101px;
+                                width: clamp(60px, 12vw, 101px);
+                                flex-shrink: 1;
                                 &_spin1{
                                     width: 7px;
                                     height: 7px;
@@ -566,6 +566,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
+                                    flex-shrink: 0;
                                     &_in{
                                         width: 4px;
                                         height: 4px;
@@ -576,19 +577,20 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                 &_tiret{
                                     color: white;
                                     font-weight: 900;
-                                    font-size: 5px;
+                                    font-size: clamp(3px, 0.6vw, 5px);
                                     margin-top: 3px;
                                 }
                                 &_vect{
-                                    height: 36px;
-                                    width: 36px;
+                                    height: clamp(26px, 4.5vw, 36px);
+                                    width: clamp(26px, 4.5vw, 36px);
                                     border-radius: 50%;
                                     background: white;
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
+                                    flex-shrink: 0;
                                     img{
-                                        height: 8.97px;
+                                        height: clamp(6px, 1.2vw, 9px);
                                     }
                                 }
                                 &_spin2{
@@ -599,10 +601,12 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                                     display: flex;
                                     align-items: center;
                                     justify-content: center;
+                                    flex-shrink: 0;
                                 }
                             }
                         }
                     }
+                    // --- Section metadata (petites cartes) ---
                     &4{
                         padding-left: 10px;
                         padding-right: 10px;
@@ -610,37 +614,87 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         display: flex;
                         align-items: center;
                         justify-content: space-between;
+                        gap: 4px;
+                        @include respond-to(sm) {
+                            margin-top: 10px;
+                            padding-left: 5px;
+                            padding-right: 5px;
+                        }
                         &_compagnie{
-                            width: 70px;
+                            flex-shrink: 0;
+                            max-width: 70px;
+                            width: auto;
                             display: flex;
                             align-items: center;
-                            // justify-content: space-between;
+                            gap: 3px;
+                            min-width: 0;
+                            @include respond-to(sm) {
+                                display: none;
+                            }
                             span{
                                 padding-top: 5px;
-                                font-size: 8px;
+                                font-size: clamp(7px, 1vw, 8px);
                                 color: white;
                                 font-weight: 900;
-                                margin-left: 5px;
+                                @include text-truncate;
+                                max-width: 50px;
                             }
                             img{
-                                width: 12.92px;
+                                width: clamp(10px, 1.6vw, 13px);
+                                flex-shrink: 0;
                             }
                         }
                         &_dateVu{
                             padding-top: 5px;
                             display: flex;
                             align-items: center;
-                            justify-content: space-between;
-                            font-size: 10px;
-                            width: 140px;
+                            flex: 1;
+                            min-width: 0;
+                            gap: 4px;
+                            justify-content: flex-end;
+                            font-size: clamp(8px, 1.2vw, 10px);
                             color: white;
                             .point{
                                 font-size: 3px;
                                 color: white;
                             }
+                            .dateVu-published{
+                                @include text-truncate;
+                                min-width: 0;
+                            }
+                            .dateVu-point,
+                            .dateVu-views,
+                            .dateVu-eye{
+                                flex-shrink: 0;
+                            }
+                            .dateVu-label{
+                                @include respond-to(sm) { display: none; }
+                                @media (min-width: $breakpoint-md) and (max-width: $breakpoint-lg) {
+                                    display: none;
+                                }
+                            }
+                        }
+                        &_like{
+                            display: flex;
+                            align-items: center;
+                            gap: 3px;
+                            cursor: pointer;
+                            padding-top: 5px;
+                            font-size: clamp(8px, 1.2vw, 10px);
+                            color: white;
+                            flex-shrink: 0;
+                            .heart{
+                                font-size: 12px;
+                                transition: .2s;
+                            }
+                            .liked{
+                                color: #e74c3c;
+                            }
+                            &:hover .heart{
+                                transform: scale(1.2);
+                            }
                         }
                     }
-
                 }
             }
         }

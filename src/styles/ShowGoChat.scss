@@ -12,6 +12,29 @@ $radius : 10px;
 $radius2 : 5px;
 $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 
+$breakpoint-xs: 320px;
+$breakpoint-sm: 480px;
+$breakpoint-md: 1012px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-xxl: 1920px;
+
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
 .ShowGoChat{
     height: calc(100vh - 85px);
     background-color: $color1;
@@ -20,18 +43,47 @@ $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
     justify-content: center;
     margin-top: 85px;
     color: #fff;
+    @include respond-to(xs) {
+        padding: 20px;
+    }
+    @include respond-to(sm) {
+        padding: 25px;
+    }
     &_inside{
         text-align: center;
         color: $color2;
         display: flex;
         flex-direction: column;
         align-items: center;
+        @include respond-to(xs) {
+            padding: 0 10px;
+        }
         h1{
             font-size: 46px;
             font-weight: bolder;
+            @include respond-to(xs) {
+                font-size: 28px;
+            }
+            @include respond-to(sm) {
+                font-size: 34px;
+            }
         }
         span{
             font-size: 30px;
+            @include respond-to(xs) {
+                font-size: 18px;
+            }
+            @include respond-to(sm) {
+                font-size: 22px;
+            }
+        }
+        img{
+            @include respond-to(xs) {
+                max-width: 200px;
+            }
+            @include respond-to(sm) {
+                max-width: 260px;
+            }
         }
         button{
             margin-top: 30px;
@@ -42,6 +94,17 @@ $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
             font-size: 24px;
             font-weight: bold;
             color: $color1;
+            @include respond-to(xs) {
+                width: 100%;
+                max-width: 280px;
+                font-size: 18px;
+                height: 45px;
+            }
+            @include respond-to(sm) {
+                width: 100%;
+                max-width: 293px;
+                font-size: 20px;
+            }
         }
 
     }

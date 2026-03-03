@@ -8,6 +8,7 @@ import conteneur from '../assets/container.svg';
 import compagnie from '../assets/compagnie.svg';
 import useElapsedTime from './useElapsedTime';
 import { useTranslation } from 'react-i18next';
+import { getCountryCode } from '../utils/countryFlags';
 
 function DepartImminentContent({data, selectedTransport}) {
     const elapsedTime = useElapsedTime(data.date);
@@ -15,10 +16,10 @@ function DepartImminentContent({data, selectedTransport}) {
 
     useEffect(() => {
       //console.log(data, data.date, elapsedTime)
-    
-      
+
+
     }, [data])
-    
+
   return (
     <>
         <div className='inside_content_right_in1'>
@@ -40,8 +41,11 @@ function DepartImminentContent({data, selectedTransport}) {
         <div className='inside_content_right_in2'>
             <div className='departArrivee'>
                 <div className='departArrivee1'>
-                    <span className='departArrivee1_ville'>{data?.codeStart}</span>
-                    <span className='departArrivee1_trans'>{data?.startCity}</span>
+                    <span className='departArrivee1_ville'>
+                        {getCountryCode(data?.countryStart) && <span className={`fi fi-${getCountryCode(data?.countryStart)} ${selectedTransport === 'Bateau' ? 'flag-icon-bateau-sm' : 'flag-icon-avion-sm'}`}></span>}
+                        {selectedTransport !== 'Bateau' && data?.codeStart}
+                    </span>
+                    <span className='departArrivee1_trans' style={selectedTransport === 'Bateau' ? {fontWeight: 900} : {}}>{selectedTransport === 'Bateau' ? data?.countryStart : data?.startCity}</span>
                 </div>
                 <div className='departArrivee2'>
                     <div className='departArrivee2_spin1'>
@@ -55,34 +59,37 @@ function DepartImminentContent({data, selectedTransport}) {
                     <span className='departArrivee2_spin2'></span>
                 </div>
                 <div className='departArrivee1'>
-                    <span className='departArrivee1_ville'>{data?.codeEnd}</span>
-                    <span className='departArrivee1_trans'>{data?.endCity}</span>
+                    <span className='departArrivee1_ville'>
+                        {getCountryCode(data?.countryEnd) && <span className={`fi fi-${getCountryCode(data?.countryEnd)} ${selectedTransport === 'Bateau' ? 'flag-icon-bateau-sm' : 'flag-icon-avion-sm'}`}></span>}
+                        {selectedTransport !== 'Bateau' && data?.codeEnd}
+                    </span>
+                    <span className='departArrivee1_trans' style={selectedTransport === 'Bateau' ? {fontWeight: 900} : {}}>{selectedTransport === 'Bateau' ? data?.countryEnd : data?.endCity}</span>
                 </div>
             </div>
         </div>
         <div className='inside_content_right_in4'>
             <div className='inside_content_right_in4_compagnie'>
                 <img src={compagnie} alt='compagnie'/>
-                <span>{data?.company}</span>
+                <span>{selectedTransport === 'Bateau' && data?.transitaire ? data?.transitaire : data?.company}</span>
             </div>
             <div className='inside_content_right_in4_dateVu'>
-                <div>
-                    <span>{t('annonce.published')}</span>
+                <div className="dateVu-published">
+                    <span className="dateVu-label">{t('annonce.published')}</span>
                     <span>{t('annonce.timeAgo', { time: elapsedTime })}</span>
                 </div>
-                <div>
+                <div className="dateVu-point">
                     <FontAwesomeIcon icon={faCircle} className="point"/>
                 </div>
-                <div>
-                    <span>12 </span>
-                    <span>{t('annonce.views')}</span>
+                <div className="dateVu-views">
+                    <span>{data?.views || 0} </span>
+                    <span className="dateVu-label">{t('annonce.views')}</span>
                 </div>
-                <div>
+                <div className="dateVu-eye">
                     <FontAwesomeIcon icon={faEye} className="eye"/>
                 </div>
             </div>
         </div>
-    </>    
+    </>
   )
 }
 

@@ -11,6 +11,9 @@ import ButtonSubmit from "./ButtonSubmit";
 import SectionRecherche from "./SectionRecherche";
 import SectionRecherche1 from "./SectionRecherche1";
 import { useTranslation } from 'react-i18next';
+import Modal from 'react-bootstrap/Modal';
+import logoGrouping from "../assets/logoGrouping.png";
+import { getToken } from './sessionManager';
 
 function SectionHeader({ data, error, isLoaded}) {
 
@@ -31,6 +34,9 @@ function SectionHeader({ data, error, isLoaded}) {
   const [selectedTransport, setSelectedTransport] = useState('conteneurs');
   const [isSubmit1, setIsSubmit1] = useState(false);
 
+
+  // state pour le modal de recherche infructueuse conteneur
+  const [showNoResultModal, setShowNoResultModal] = useState(false);
 
   // state permettant d'afficher le popup de recherche de mois de départ
   const [modalShow, setModalShow] = useState(false);
@@ -128,8 +134,42 @@ function SectionHeader({ data, error, isLoaded}) {
       // Pour les conteneurs, on transmet les pays au lieu des villes
       isCountrySearch: selectedTransport === 'conteneurs',
     };
-    
-    //console.log("Formulaire soumis avec les données : ", formData);
+
+    // Pour les conteneurs, vérifier s'il y a des résultats avant de naviguer
+    if (selectedTransport === 'conteneurs' && data?.containers) {
+      const filteredContainers = data.containers.filter((item) => {
+        return (
+          item.startCity2?.country === selectedVille1.ville &&
+          item.endCity2?.country === selectedVille2.ville &&
+          format(new Date(item.dateOfDeparture), 'MM/yyyy', { locale: fr }) === format(new Date(selectedDate1), 'MM/yyyy', { locale: fr })
+        );
+      });
+
+      if (filteredContainers.length === 0) {
+        // Sauvegarder la recherche infructueuse si l'utilisateur est connecté
+        const token = getToken();
+        if (token) {
+          const searchMonth = (new Date(selectedDate1).getMonth() + 1).toString();
+          const searchYear = new Date(selectedDate1).getFullYear().toString();
+          fetch(`${process.env.REACT_APP_API_URL}/api/search/addsearch`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              startCity: selectedVille1.ville,
+              endCity: selectedVille2.ville,
+              month: searchMonth,
+              year: searchYear,
+              status: 'container',
+            }),
+          }).catch(() => {});
+        }
+        setShowNoResultModal(true);
+        return;
+      }
+    }
 
     // Navigation après la soumission vers le composant ShowService
     navigate('/service', { state: { formData } });
@@ -328,6 +368,41 @@ function SectionHeader({ data, error, isLoaded}) {
           onHide={handleModalHide1}
         />
       }
+      <Modal
+        show={showNoResultModal}
+        onHide={() => setShowNoResultModal(false)}
+        size="md"
+        aria-labelledby="no-result-modal"
+        centered
+      >
+        <Modal.Body className="noResultModal">
+          <div className="noResultModal_logo">
+            <img src={logoGrouping} alt="Grouping" />
+          </div>
+          <div className="noResultModal_recap">
+            <div className="noResultModal_recap_item">
+              <span className="noResultModal_recap_item_label">{t('header.searchRecapDeparture')}</span>
+              <span className="noResultModal_recap_item_value">{selectedVille1?.ville}</span>
+            </div>
+            <div className="noResultModal_recap_item">
+              <span className="noResultModal_recap_item_label">{t('header.searchRecapArrival')}</span>
+              <span className="noResultModal_recap_item_value">{selectedVille2?.ville}</span>
+            </div>
+            <div className="noResultModal_recap_item">
+              <span className="noResultModal_recap_item_label">{t('header.searchRecapDate')}</span>
+              <span className="noResultModal_recap_item_value">
+                {selectedDate1 ? format(new Date(selectedDate1), 'MMMM yyyy', { locale: dateLocale }) : ''}
+              </span>
+            </div>
+          </div>
+          <div className="noResultModal_message">
+            <p>{t('header.noResultMessage')}</p>
+          </div>
+          <button className="btn noResultModal_close" onClick={() => setShowNoResultModal(false)}>
+            {t('header.close')}
+          </button>
+        </Modal.Body>
+      </Modal>
     </>
   );
 }

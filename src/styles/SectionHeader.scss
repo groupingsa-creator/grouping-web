@@ -10,7 +10,7 @@ $shadow : 0 0 5px #00000080;
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -246,6 +246,80 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     }
                 }
             }
+        }
+    }
+}
+
+.noResultModal{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 30px;
+    text-align: center;
+
+    &_logo{
+        margin-bottom: 25px;
+        img{
+            height: 60px;
+        }
+    }
+
+    &_recap{
+        width: 100%;
+        background: #f4f8fc;
+        border-radius: 12px;
+        padding: 20px 25px;
+        margin-bottom: 25px;
+
+        &_item{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e8f0;
+
+            &:last-child{
+                border-bottom: none;
+            }
+
+            &_label{
+                color: #6c7a8a;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+            &_value{
+                color: #033E8C;
+                font-size: 15px;
+                font-weight: 700;
+            }
+        }
+    }
+
+    &_message{
+        margin-bottom: 25px;
+        p{
+            color: #033E8C;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.6;
+            margin: 0;
+        }
+    }
+
+    &_close{
+        background: #033E8C;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 10px 50px;
+        border-radius: 8px;
+        border: none;
+        transition: 0.3s;
+
+        &:hover{
+            background: #022b63;
+            color: white;
         }
     }
 }

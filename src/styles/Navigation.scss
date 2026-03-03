@@ -10,7 +10,7 @@ $shadow : 0 0 5px #00000080;
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -61,6 +61,19 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         box-shadow: none;
         position: absolute !important;
         width: 100%;
+    }
+
+    &--mobile-blue{
+        @include respond-to(xs) {
+            background: #033E8C;
+            position: fixed !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        @include respond-to(sm) {
+            background: #033E8C;
+            position: fixed !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
     }
 
     @include respond-to(md) {
@@ -155,7 +168,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             display: none;
             @include respond-to(xs) {
                 display: block;
-                font-size: 35px;
+                height: 37px;
                 color: #fff;
                 margin-right: 30px;
                 cursor: pointer;
@@ -163,7 +176,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         
             @include respond-to(sm) {
                 display: block;
-                font-size: 35px;
+                height: 37px;
                 color: #fff;
                 margin-right: 60px;
                 cursor: pointer;
@@ -173,6 +186,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             justify-content: end !important;
             .link_nav_profile{
                 margin-right: 20px !important;
+            }
+        }
+        &_connected{
+            @include respond-to(xs) {
+                flex-direction: row-reverse;
+            }
+            @include respond-to(sm) {
+                flex-direction: row-reverse;
             }
         }
         /* a.link_nav{
@@ -187,16 +208,55 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             @include respond-to(sm) {
                 display: none !important;
             }
+            &_mob{
+                @include respond-to(xs) {
+                    display: flex !important;
+                    margin-left: 50px;
+                            margin-right: 50px !important;
+                            background: #fff;
+                            padding-left: 5px;
+                            padding-right: 5px;
+                            border-radius: 5px
+                }
+            
+                @include respond-to(sm) {
+                    display: flex !important;
+                    margin-left: 50px;
+                            margin-right: 50px !important;
+                            background: #fff;
+                            padding-left: 5px;
+                            padding-right: 5px;
+                            border-radius: 5px
+                }
+            }
             &_profile{
                 padding: 0;
                 margin: 0;
                 box-shadow: 0px 0px 5px #9b989875;
                 border-radius: 8px;
+                @include respond-to(xs) {
+                    display: flex !important;
+                    background: #fff;
+                    margin-right: 20px;
+                    img{
+                        height: 35px;
+                        width: auto;
+                    }
+                }
+                @include respond-to(sm) {
+                    display: flex !important;
+                    background: #fff;
+                    margin-right: 60px;
+                    img{
+                        height: 35px;
+                        width: auto;
+                    }
+                }
                 &.dropdown-toggle::after{
                     display: none;
                 }
                 img{
-                    border-radius: 8px; 
+                    border-radius: 8px;
                 }
             }
             &_badge{
@@ -321,6 +381,60 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 margin-right: 8px;
             }
 
+        }
+    }
+}
+
+.ModalCongrats {
+    .modal-content {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    .modal-dialog {
+        @include respond-to(xs) {
+            margin: 15px;
+            max-width: calc(100% - 30px);
+        }
+        @include respond-to(sm) {
+            margin: 20px;
+            max-width: calc(100% - 40px);
+        }
+    }
+    &_body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 30px;
+        text-align: center;
+        @include respond-to(xs) {
+            padding: 30px 15px;
+        }
+        @include respond-to(sm) {
+            padding: 35px 20px;
+        }
+    }
+    &_icon {
+        font-size: 50px;
+        color: #28a745;
+        margin-bottom: 15px;
+        @include respond-to(xs) {
+            font-size: 40px;
+        }
+        @include respond-to(sm) {
+            font-size: 45px;
+        }
+    }
+    &_text {
+        font-size: 20px;
+        font-weight: 900;
+        color: #033E8C;
+        @include respond-to(xs) {
+            font-size: 16px;
+        }
+        @include respond-to(sm) {
+            font-size: 18px;
         }
     }
 }

@@ -7,11 +7,13 @@ import calendar from '../assets/calendar.svg';
 import compagnie from '../assets/compagnie.svg';
 import vue from '../assets/vue.svg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircle } from '@fortawesome/free-solid-svg-icons';
+import { faCircle, faHeart as faHeartSolid, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
+import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import useElapsedTime from './useElapsedTime';
 import { useTranslation } from 'react-i18next';
+import { getCountryCode } from '../utils/countryFlags';
 
-export default function CardAnnonceContainer({port1, typeCard, nameStartCity, nameEndCity, codeEndCity, codeStartCity, kilosCount, company, dateDepart,_id,index,date}) {
+export default function CardAnnonceContainer({port1, typeCard, nameStartCity, nameEndCity, codeEndCity, codeStartCity, kilosCount, company, dateDepart,_id,index,date, countryStart, countryEnd, transitaire, views, isOwner, onEdit, likes, liked, onLike}) {
     const [postDate, setPostDate] = useState(null);
     const elapsedTime = useElapsedTime(date);
     const { t } = useTranslation();
@@ -52,8 +54,11 @@ export default function CardAnnonceContainer({port1, typeCard, nameStartCity, na
             <div className='inside_content_li_infos2'>
                 <div className='departArrivee'>
                     <div className='departArrivee1'>
-                        <span className='departArrivee1_ville'>{codeStartCity}</span>
-                        <span className='departArrivee1_trans'>{nameStartCity}</span>
+                        <span className='departArrivee1_ville'>
+                            {getCountryCode(countryStart) && <span className={`fi fi-${getCountryCode(countryStart)}`} style={{marginRight: typeCard !== 'conteneur' ? '5px' : '0', fontSize: typeCard === 'conteneur' ? '20px' : '14px'}}></span>}
+                            {typeCard !== 'conteneur' && codeStartCity}
+                        </span>
+                        <span className='departArrivee1_trans'>{typeCard === 'conteneur' ? countryStart : nameStartCity}</span>
                     </div>
                     <div className='departArrivee2'>
                         <div className='departArrivee2_spin1'>
@@ -67,8 +72,11 @@ export default function CardAnnonceContainer({port1, typeCard, nameStartCity, na
                         <span className='departArrivee2_spin2'></span>
                     </div>
                     <div className='departArrivee1'>
-                        <span className='departArrivee1_ville'>{codeEndCity}</span>
-                        <span className='departArrivee1_trans'>{nameEndCity}</span>
+                        <span className='departArrivee1_ville'>
+                            {getCountryCode(countryEnd) && <span className={`fi fi-${getCountryCode(countryEnd)}`} style={{marginRight: typeCard !== 'conteneur' ? '5px' : '0', fontSize: typeCard === 'conteneur' ? '20px' : '14px'}}></span>}
+                            {typeCard !== 'conteneur' && codeEndCity}
+                        </span>
+                        <span className='departArrivee1_trans'>{typeCard === 'conteneur' ? countryEnd : nameEndCity}</span>
                     </div>
                 </div>
             </div>
@@ -83,24 +91,35 @@ export default function CardAnnonceContainer({port1, typeCard, nameStartCity, na
             <div className='inside_content_li_infos4'>
                 <div className='inside_content_li_infos4_compagnie'>
                     <img src={compagnie} alt='compagnie'/>
-                    <span>{company}</span>
+                    <span>{typeCard === 'conteneur' && transitaire ? transitaire : company}</span>
                 </div>
                 <div className='inside_content_li_infos4_dateVu'>
                     <div>
-                        <span>{t('annonce.published')}</span>
+                        <span className="dateVu-label">{t('annonce.published')}</span>
                         <span>{t('annonce.timeAgo', { time: elapsedTime })}</span>
                     </div>
                     <div>
                         <FontAwesomeIcon icon={faCircle} className="point"/>
                     </div>
                     <div>
-                        <span>1200 </span>
-                        <span>{t('annonce.views')}</span>
+                        <span>{views || 0} </span>
+                        <span className="dateVu-label">{t('annonce.views')}</span>
                     </div>
                     <div>
                         <img src={vue} alt='vue'/>
                     </div>
+                    {onLike && (
+                    <div className='inside_content_li_infos4_like' onClick={(e) => { e.preventDefault(); onLike(_id); }}>
+                        <span>{likes || 0} </span>
+                        <FontAwesomeIcon icon={liked ? faHeartSolid : faHeartRegular} className={liked ? 'heart liked' : 'heart'}/>
+                    </div>
+                    )}
                 </div>
+                {isOwner && onEdit && (
+                    <div className='inside_content_li_infos4_edit' onClick={(e) => { e.preventDefault(); onEdit(_id); }}>
+                        <FontAwesomeIcon icon={faEllipsisVertical} />
+                    </div>
+                )}
             </div>
         </div>
     </li>

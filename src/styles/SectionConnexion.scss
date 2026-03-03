@@ -10,7 +10,7 @@ $radiusForm : 0.375rem;
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -56,66 +56,55 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         max-width: 100%;
     }
 }
-.modal{
-    &-dialog{
-        width: 534px !important;
-        /* @include respond-to(xs) {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 400px !important;
-            padding: unset;
-            margin: unset;
-        }
-    
-        @include respond-to(sm) {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 400px !important;
-            padding: unset;
-            margin: unset;
-        } */
+.ModalConnexion .modal-dialog{
+    width: 534px !important;
+    @include respond-to(xs) {
+        width: 95% !important;
+        margin: 0.5rem auto;
     }
-    &-content{
-        height: auto;
-        .btn-close{
-            display: none;
-        }
-
+    @include respond-to(sm) {
+        width: 95% !important;
+        margin: 1rem auto;
     }
-    &-header{
-        background-color: #033E8C;
-        background-image: url('../assets/groupinLogo2.svg');
-        background-size: cover;
-        background-position: 0 0;
-        animation: moveBackground 10s linear infinite;
-        color: white;
-        font-size: 26px;
-        font-weight: 900;
-        span{
-            display: block;
-        }
+}
+.ModalConnexion .modal-content{
+    height: auto;
+    .btn-close{
+        display: none;
     }
-    &-title{
+}
+.ModalConnexion .modal-header{
+    background-color: #033E8C;
+    background-image: url('../assets/groupinLogo2.svg');
+    background-size: cover;
+    background-position: 0 0;
+    animation: moveBackground 10s linear infinite;
+    color: white;
+    font-size: 26px;
+    font-weight: 900;
+    span{
+        display: block;
+    }
+}
+.ModalConnexion .modal-title{
+    display: flex;
+    align-items: first baseline;
+    justify-content: space-between;
+    width: 100%;
+    &-left{
         display: flex;
-        align-items: first baseline;
-        justify-content: space-between;
-        width: 100%;
-        &-left{
-            display: flex;
-            flex-direction: column;
-            &-sub{
-                font-size: 14px;
-                line-height: 18px;
-                font-weight: 200 !important;
-            }
-        }
-        svg{
-            cursor: pointer;
+        flex-direction: column;
+        &-sub{
+            font-size: 14px;
+            line-height: 18px;
+            font-weight: 200 !important;
         }
     }
-    &-body{
+    svg{
+        cursor: pointer;
+    }
+}
+.ModalConnexion .modal-body{
         display: flex;
         align-items: center;
         flex-direction: column;
@@ -150,6 +139,10 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             }
             &-inscrip{
                 margin-top: 20px;
+                .form-control.is-invalid{
+                    background-image: none;
+                    padding-right: 0.75rem;
+                }
             }
             &-auth{
                 &-group{
@@ -267,7 +260,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             width: 223px;
             height: 90px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             &1{
                 width: 65px;
                 height: 65px;
@@ -288,6 +281,36 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             }
         }
     }
+    .forgotPassword{
+        text-align: center;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        span{
+            font-size: 14px;
+            color: #1572ec;
+            text-decoration: underline;
+            cursor: pointer;
+            @include respond-to(xs) {
+                font-size: 16px;
+            }
+            @include respond-to(sm) {
+                font-size: 16px;
+            }
+        }
+    }
+    .resetSuccess{
+        color: #28a745;
+        font-weight: 900;
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 10px;
+        @include respond-to(xs) {
+            font-size: 15px;
+        }
+        @include respond-to(sm) {
+            font-size: 15px;
+        }
+    }
     .queryConnexion, .queryCodeNumber{
         display: flex;
         flex-direction: column;
@@ -295,12 +318,24 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         &1{
             font-size: 14px;
             color: $color1;
+            @include respond-to(xs) {
+                font-size: 17px;
+            }
+            @include respond-to(sm) {
+                font-size: 17px;
+            }
         }
         &2{
             font-size: 14px;
             color: #1572ec;
             text-decoration: underline;
             cursor: pointer;
+            @include respond-to(xs) {
+                font-size: 17px;
+            }
+            @include respond-to(sm) {
+                font-size: 17px;
+            }
         }
     }
     .queryInscription{
@@ -319,7 +354,6 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             cursor: pointer;
         }
     }
-}
 .ModalConnexion{
     .modal{
         &-dialog{
@@ -586,10 +620,10 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             }
             .reseauSociaux{
                 &1{
-                        
+
                     @include respond-to(xs) {
                     }
-                
+
                     @include respond-to(sm) {
                     }
                     &:hover{
@@ -613,19 +647,23 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         }
         .queryConnexion, .queryCodeNumber{
             &1{
-                
+
                 @include respond-to(xs) {
+                    font-size: 17px;
                 }
-            
+
                 @include respond-to(sm) {
+                    font-size: 17px;
                 }
             }
             &2{
-                
+
                 @include respond-to(xs) {
+                    font-size: 17px;
                 }
-            
+
                 @include respond-to(sm) {
+                    font-size: 17px;
                 }
             }
         }

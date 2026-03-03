@@ -2,7 +2,7 @@ $color1 : #023e8c;
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -68,7 +68,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             font-size: 15px;         
         }
         &_img{
-            margin-right: 20px;           
+            margin-right: 20px;
+        }
+        &_logout{
+            color: #cc3333;
+            cursor: pointer;
+            border-bottom: none;
+            margin-top: 5px;
         }
     }
     

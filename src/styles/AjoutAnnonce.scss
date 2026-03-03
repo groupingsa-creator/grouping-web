@@ -16,7 +16,7 @@ $shadow2 :1px 1px 15px #023e8cdb;
 // Variables pour les breakpoints
 $breakpoint-xs: 320px;   // Très petit (smartphones)
 $breakpoint-sm: 480px;   // Petit (téléphones)
-$breakpoint-md: 768px;   // Moyen (tablettes)
+$breakpoint-md: 1012px;   // Moyen (tablettes)
 $breakpoint-lg: 1024px;  // Grand (ordinateurs portables)
 $breakpoint-xl: 1280px;  // Très grand (écrans de bureau)
 $breakpoint-xxl: 1920px; // Écrans larges (4K)
@@ -52,7 +52,7 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
             background-image: url(../assets/grouping_mozaic.svg) !important;
             background-size: 156%;
             background-position: 0 0;
-            animation: moveBackground 50s linear infinite;
+            //animation: moveBackground 50s linear infinite;
             display: flex;
             align-items: center;
             flex-direction: column;
@@ -90,6 +90,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 justify-content: space-between;
                 width: 80%;
                 margin-top: 50px;
+                @include respond-to(xs) {
+                    margin-top: 28px;
+                }
+
+                @include respond-to(sm) {
+                    margin-top: 28px;
+                }
                 &_step{
                     height: 29px;
                     width: 29px;
@@ -103,6 +110,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     background: transparent;
                     transition: 1s;
                     font-size: 16px;
+                    @include respond-to(xs) {
+                            height: 26px;
+                            width: 55px;
+                    }
+
+                    @include respond-to(sm) {
+                        
+                    }
                     &:hover{
                         background: $color1;
                         color: white;
@@ -143,15 +158,41 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 color: $color1;
                 font-weight: 900;
                 margin-top: 60px;
+                @include respond-to(xs) {
+                    margin-top: 30px;
+                }
+
+                @include respond-to(sm) {
+                    margin-top: 30px;
+                }
                 h2{
                     font-size: 35px;
                     width: 510px;
                     font-weight: 900;
                     margin-bottom: 20px;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        font-size: 1.3rem;
+                        text-align: justify;
+                    }
+
+                    @include respond-to(sm) {
+                        width: 100%;
+                    }
                 }
                 span{
                     font-size: 20px;
                     margin-bottom: 20px;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        font-size: 1rem;
+                        text-align: justify;
+                        color: #444;
+                    }
+
+                    @include respond-to(sm) {
+                        width: 100%;
+                    }
                 }
 
             }
@@ -159,6 +200,15 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 display: flex;
                 width: 80%;
                 margin-top: 20px;
+                @include respond-to(xs) {
+                    flex-direction: column;
+                    gap: 15px;
+                }
+
+                @include respond-to(sm) {
+                    flex-direction: column;
+                    gap: 15px;
+                }
                 &_item{
                     width: 195px;
                     height: 195px;
@@ -168,6 +218,29 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     align-items: center;
                     justify-content: center;
                     flex-direction: column;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        flex-direction: row-reverse;
+                        height: 73px;
+                        justify-content: start;
+                        padding-left: 20px;
+                        gap: 12%;
+                        &:last-child{
+                            background: #f25c05;
+                        }
+                    }
+
+                    @include respond-to(sm) {
+                        width: 100%;
+                        flex-direction: row-reverse;
+                        height: 78px;
+                        justify-content: start;
+                        padding-left: 20px;
+                        gap: 12%;
+                        &:last-child{
+                            background: #f25c05;
+                        }
+                    }
                     cursor: pointer;
                     text-decoration: none;
                     &:hover{
@@ -175,6 +248,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     }
                     &:first-child{
                         margin-right: 60px;
+                        @include respond-to(xs) {
+                            margin-right: 0;
+                        }
+
+                        @include respond-to(sm) {
+                            margin-right: 0;
+                        }
                     }
                     span{
                         font-size: 14px;
@@ -182,21 +262,54 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         max-width: 105px;
                         text-align: center;
                         margin-bottom: 20px;
+                        @include respond-to(xs) {
+                            margin-bottom: 0;
+                            max-width: unset;
+                            font-size: 17px;
+                        }
+
+                        @include respond-to(sm) {
+                            margin-bottom: 0;
+                            max-width: unset;
+                            font-size: 17px;
+                        }
                     }
                     svg{
                         stroke: white;
                         color: white;
                         font-size: 76px;
+                        @include respond-to(xs) {
+                            width: 50px;
+                            height: auto;
+                            
+                        }
+
+                        @include respond-to(sm) {
+                            width: 50px;
+                            height: auto;
+                            
+                        }
                     }
                 }
             }
             &_form{
                 width: 80%;
                 margin-top: 40px;
+                @include respond-to(xs) {
+                    width: 92%;
+                }
+                @include respond-to(sm) {
+                    width: 90%;
+                }
                 input, select, .MuiInputBase-root{
                     height: 60px !important;
                     width: 238.5px !important;
-
+                    @include respond-to(xs) {
+                        width: 100% !important;
+                    }
+                    @include respond-to(sm) {
+                        width: 100% !important;
+                    }
                 }
                 &_label{
                     color: $color1;
@@ -209,22 +322,17 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         img{
                             margin-right: 4px;
                             height: 28px;
+                            @include respond-to(xs) {
+                                height: 22px;
+                            }
                         }
                         font-size: 35px;
                         font-weight: bold;
                         @include respond-to(xs) {
+                            font-size: 22px;
                         }
-
                         @include respond-to(sm) {
-                        }
-
-                        @include respond-to(md) {
-                        }
-
-                        @include respond-to(lg) {
-                        }
-
-                        @include respond-to(xl) {
+                            font-size: 26px;
                         }
                     }
                     .span2{
@@ -235,8 +343,30 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 }
                 &_item{
                     display: flex;
+                    @include respond-to(xs) {
+                        flex-direction: column;
+                    }
+                    @include respond-to(sm) {
+                        flex-direction: column;
+                    }
+                    &_i{
+                        @include respond-to(xs) {
+                            margin-top: 1rem !important;
+                        }
+                        @include respond-to(sm) {
+                            margin-top: 1rem !important;
+                        }
+                    }
                     &_i:last-child:not(.iii){
                         margin-left: 10px;
+                        @include respond-to(xs) {
+                            margin-left: 0;
+                            margin-top: 10px;
+                        }
+                        @include respond-to(sm) {
+                            margin-left: 0;
+                            margin-top: 10px;
+                        }
                     }
                     .error-message{
                         font-size: 12px;
@@ -244,8 +374,20 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     
                     .form-floating{
                         width: 238.5px;
+                        @include respond-to(xs) {
+                            width: 100%;
+                        }
+                        @include respond-to(sm) {
+                            width: 100%;
+                        }
                         select{
                             width: 238.5px;
+                            @include respond-to(xs) {
+                                width: 100%;
+                            }
+                            @include respond-to(sm) {
+                                width: 100%;
+                            }
                         }
                     }
                     &_input{
@@ -256,6 +398,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                         }
                         &:last-child:not(.not_marge){
                             margin-left: 30px;
+                            @include respond-to(xs) {
+                                margin-left: 0;
+                                margin-top: 10px;
+                            }
+                            @include respond-to(sm) {
+                                margin-left: 0;
+                                margin-top: 10px;
+                            }
                         }
                         label{
                             color: $color1;
@@ -263,34 +413,264 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             margin-bottom: 5px;
                             margin-top: 20px;
                         }
-                        .labelFile{
-                            //position: absolute;
-                            bottom: 0;
-                            left: 0;
-                            padding: 5px;
-                            font-size: 16px;
-                            margin: 0;
-                            border: 0;
-                            height: 60px !important;
-                            width: auto;
-                            min-width: 238.5px !important;
-                            background: $color2;
-                            border-radius: 10px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            cursor: pointer;
-                            img{
-                                height: 47px;
-                                margin-right: 10px;
-                            }
-                        }
                         .nomFichier{
                             text-align: center;
+                            margin-top: 6px;
                             &_error{
                                 color: $color;
                                 font-size: 14px;
                                 width: 100%;
+                            }
+                        }
+                        // Zone de drag-and-drop
+                        .draft-dropzone{
+                            height: 60px;
+                            width: 238.5px;
+                            border: 2px dashed rgba($color1, 0.3);
+                            border-radius: $radius;
+                            background: $color8;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 8px;
+                            padding: 0 12px;
+                            cursor: pointer;
+                            transition: 0.2s;
+                            @include respond-to(xs) { width: 100%; }
+                            @include respond-to(sm) { width: 100%; }
+                            &:hover, &--active{
+                                border-color: $color1;
+                                background: rgba($color1, 0.05);
+                            }
+                            svg{
+                                height: 24px;
+                                width: 24px;
+                                flex-shrink: 0;
+                            }
+                            &__text{
+                                display: flex;
+                                flex-direction: column;
+                            }
+                            &__title{
+                                font-size: 13px;
+                                font-weight: 700;
+                                color: $color1;
+                                line-height: 1.2;
+                            }
+                            &__subtitle{
+                                font-size: 11px;
+                                color: $color7;
+                            }
+                            &__hint{
+                                font-size: 11px;
+                                color: $color9;
+                            }
+                        }
+                        // Prévisualisation du fichier
+                        .draft-preview{
+                            width: 238.5px;
+                            height: 60px;
+                            border: 2px solid rgba($color1, 0.15);
+                            border-radius: $radius;
+                            background: $color8;
+                            display: flex;
+                            align-items: center;
+                            padding: 0 10px;
+                            gap: 8px;
+                            @include respond-to(xs) { width: 100%; }
+                            @include respond-to(sm) { width: 100%; }
+                            &__thumb{
+                                width: 38px;
+                                height: 38px;
+                                border-radius: 6px;
+                                overflow: hidden;
+                                flex-shrink: 0;
+                                background: white;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                img{
+                                    max-width: 100%;
+                                    max-height: 100%;
+                                    object-fit: cover;
+                                }
+                            }
+                            &__info{
+                                flex: 1;
+                                min-width: 0;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 2px;
+                            }
+                            &__name{
+                                font-size: 12px;
+                                font-weight: 600;
+                                color: $color1;
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                            }
+                            &__size{
+                                font-size: 11px;
+                                color: $color7;
+                            }
+                            &__eye{
+                                width: 30px;
+                                height: 30px;
+                                border: none;
+                                background: rgba($color1, 0.1);
+                                color: $color1;
+                                border-radius: 6px;
+                                font-size: 13px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+                                flex-shrink: 0;
+                                transition: 0.2s;
+                                &:hover{
+                                    background: rgba($color1, 0.2);
+                                }
+                            }
+                            &__remove{
+                                width: 30px;
+                                height: 30px;
+                                border: none;
+                                background: rgba(#ff4444, 0.1);
+                                color: #ff4444;
+                                border-radius: 6px;
+                                font-size: 13px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+                                flex-shrink: 0;
+                                transition: 0.2s;
+                                &:hover{
+                                    background: rgba(#ff4444, 0.2);
+                                }
+                            }
+                        }
+                        // Alerte taille de fichier
+                        .draft-size-alert{
+                            display: flex;
+                            align-items: flex-start;
+                            gap: 10px;
+                            margin-top: 10px;
+                            padding: 12px;
+                            border-radius: 8px;
+                            background: rgba(#ff4444, 0.08);
+                            color: #cc3333;
+                            font-size: 13px;
+                            svg{
+                                margin-top: 2px;
+                                flex-shrink: 0;
+                            }
+                            &__text{
+                                display: flex;
+                                flex-direction: column;
+                                gap: 4px;
+                            }
+                            &__btn{
+                                margin-top: 6px;
+                                padding: 6px 16px;
+                                border: none;
+                                border-radius: 6px;
+                                background: $color1;
+                                color: white;
+                                font-size: 13px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                width: fit-content;
+                                &:hover{ opacity: 0.9; }
+                                &:disabled{ opacity: 0.5; cursor: not-allowed; }
+                            }
+                        }
+                        // Modal de prévisualisation
+                        .draft-preview-modal-overlay{
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: rgba(0, 0, 0, 0.6);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            z-index: 9999;
+                        }
+                        .draft-preview-modal{
+                            background: white;
+                            border-radius: 12px;
+                            width: 90%;
+                            max-width: 600px;
+                            max-height: 85vh;
+                            display: flex;
+                            flex-direction: column;
+                            overflow: hidden;
+                            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+                            &__content{
+                                flex: 1;
+                                overflow: auto;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                min-height: 200px;
+                                padding: 20px;
+                                background: #f9f9f9;
+                                img{
+                                    max-width: 100%;
+                                    max-height: 60vh;
+                                    object-fit: contain;
+                                    border-radius: 4px;
+                                }
+                            }
+                            &__pdf{
+                                width: 100%;
+                                height: 60vh;
+                                border: none;
+                            }
+                            &__corrupt{
+                                display: flex;
+                                flex-direction: column;
+                                align-items: center;
+                                gap: 12px;
+                                color: #cc3333;
+                                text-align: center;
+                                padding: 20px;
+                                svg{
+                                    font-size: 40px;
+                                }
+                                span{
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+                            }
+                            &__actions{
+                                display: flex;
+                                justify-content: flex-end;
+                                gap: 10px;
+                                padding: 16px 20px;
+                                border-top: 1px solid #eee;
+                            }
+                            &__btn{
+                                padding: 8px 20px;
+                                border: none;
+                                border-radius: 8px;
+                                font-size: 14px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                transition: 0.2s;
+                                &--cancel{
+                                    background: #f0f0f0;
+                                    color: #333;
+                                    &:hover{ background: #e0e0e0; }
+                                }
+                                &--confirm{
+                                    background: $color1;
+                                    color: white;
+                                    &:hover{ opacity: 0.9; }
+                                }
                             }
                         }
                         .labelTitle{
@@ -304,6 +684,28 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                             width: 421.42px;
                             height: 142.5px;
                             background: $color2;
+                            @include respond-to(xs) {
+                                width: 100%;
+                            }
+                            @include respond-to(sm) {
+                                width: 100%;
+                            }
+                        }
+                        .input-with-devise{
+                            position: relative;
+                            display: flex;
+                            align-items: center;
+                            input{
+                                padding-right: 50px;
+                            }
+                            .devise-suffix{
+                                position: absolute;
+                                right: 12px;
+                                font-weight: bold;
+                                color: $color1;
+                                font-size: 16px;
+                                pointer-events: none;
+                            }
                         }
                     }
                 }
@@ -313,6 +715,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     width: 202px;
                     background-color: $color1;
                     color: #fff;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        font-size: 16px;
+                    }
+                    @include respond-to(sm) {
+                        width: 100%;
+                    }
                     .navIcon2{
                         margin-right: 5px;
                     }
@@ -324,6 +733,17 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     background-color: $color;
                     color: #fff;
                     margin-right: 10px;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        font-size: 16px;
+                        margin-right: 0;
+                        margin-bottom: 10px;
+                    }
+                    @include respond-to(sm) {
+                        width: 100%;
+                        margin-right: 0;
+                        margin-bottom: 10px;
+                    }
                     .navIcon2{
                         margin-right: 5px;
                     }
@@ -334,6 +754,13 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     width: 273px;
                     background-color: $color1;
                     color: #fff;
+                    @include respond-to(xs) {
+                        width: 100%;
+                        font-size: 16px;
+                    }
+                    @include respond-to(sm) {
+                        width: 100%;
+                    }
                 }
                 .disable{
                     cursor: no-drop;
@@ -346,6 +773,14 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
+                    @include respond-to(xs) {
+                        flex-direction: column;
+                        gap: 10px;
+                    }
+                    @include respond-to(sm) {
+                        flex-direction: column;
+                        gap: 10px;
+                    }
                     .annul{
                         background-color: $color;
                     }

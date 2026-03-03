@@ -5,8 +5,6 @@ import Button from 'react-bootstrap/Button';
 import '../styles/SectionConnexion.scss';
 import envelope from '../assets/envelope.svg';
 import google from '../assets/iconGoogle.svg';
-import apple from '../assets/iconApple.svg';
-import facebook from '../assets/iconFacebook.svg';
 import user from '../assets/user.svg';
 import marqueur from '../assets/marqueur.svg';
 import eye2 from '../assets/eye2.svg';
@@ -26,6 +24,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
   const { setUser } = useUserSession();
   const [showError, setShowError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { t } = useTranslation();
 
   const handleInputChange = (e) => {
@@ -33,7 +32,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const nameRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ- ]{4,}$/;
     const countryCityRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ, -]{4,}$/;
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}$/;
 
     setFormData((prevData) => ({ ...prevData, [name]: value }));
 
@@ -94,7 +93,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const nameRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ- ]{4,}$/;
     const countryCityRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ, -]{4,}$/;
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}$/;
 
     if (!formData.countryCity) {
       formErrors.countryCity = t('auth.countryCityRequired');
@@ -234,14 +233,14 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
             <FloatingLabel controlId="floatingInputPassword" label={t('auth.password')}>
               <span className='form-floating-blueMagic'></span>
               <Form.Control
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder={t('auth.password')}
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
                 isInvalid={!!errors.password}
               />
-              <img src={eye2} alt='eye2' />
+              <img src={eye2} alt='eye2' onClick={() => setShowPassword(!showPassword)} style={{cursor: 'pointer'}} />
               <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
             </FloatingLabel>
           </Form.Group>
@@ -254,12 +253,6 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
       <div className='reseauSociaux reseauSociaux_inscrip'>
         <div className='reseauSociaux1' onClick={handleConnectWithGoole}>
           <img src={google} alt='google' />
-        </div>
-        <div className='reseauSociaux1'>
-          <img src={facebook} alt='facebook' />
-        </div>
-        <div className='reseauSociaux1'>
-          <img src={apple} alt='apple' />
         </div>
       </div>
       <div className='queryInscription'>

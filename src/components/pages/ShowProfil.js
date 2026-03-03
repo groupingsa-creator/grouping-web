@@ -20,6 +20,15 @@ function ShowProfil({ setGoogleCon }) {
     const [loadingName, setLoadingName] = useState(false);
     const [successMsg, setSuccessMsg] = useState('');
 
+    // Password change states
+    const [editingPassword, setEditingPassword] = useState(false);
+    const [oldPassword, setOldPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [showOldPassword, setShowOldPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [loadingPassword, setLoadingPassword] = useState(false);
+    const [passwordError, setPasswordError] = useState('');
+
     const goBack = () => {
         navigate(-1);
     };
@@ -99,6 +108,48 @@ function ShowProfil({ setGoogleCon }) {
         }
         setLoadingName(false);
         setEditingName(false);
+    };
+
+    const openPasswordModal = () => {
+        setOldPassword('');
+        setNewPassword('');
+        setPasswordError('');
+        setShowOldPassword(false);
+        setShowNewPassword(false);
+        setEditingPassword(true);
+    };
+
+    const handlePasswordSave = async () => {
+        setPasswordError('');
+        if (!oldPassword.trim() || !newPassword.trim()) return;
+        if (newPassword.trim().length < 6) {
+            setPasswordError(t('profil.passwordMinLength'));
+            return;
+        }
+        const token = getToken();
+        if (!token) return;
+
+        setLoadingPassword(true);
+        try {
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/user/changepassword`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ last: oldPassword, newPass: newPassword })
+            });
+            const result = await res.json();
+            if (result.status === 0) {
+                setEditingPassword(false);
+                showSuccess(t('profil.passwordChanged'));
+            } else {
+                setPasswordError(result.message || t('profil.wrongOldPassword'));
+            }
+        } catch {
+            setPasswordError(t('profil.error'));
+        }
+        setLoadingPassword(false);
     };
 
     const showSuccess = (msg) => {
@@ -280,6 +331,21 @@ function ShowProfil({ setGoogleCon }) {
                                 <span>{user?.city || ''}</span>
                             </div>
                         </div>
+                        <div className='ShowProfil_right_profile_info_item'>
+                            <label>{t('profil.password')}</label>
+                            <div className='ShowProfil_right_profile_info_item_value'>
+                                <span>••••••••</span>
+                                <button className='edit-btn' onClick={openPasswordModal}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p className='ShowProfil_right_profile_info_googleInfo'>
+                            {t('profil.googleInfo')}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -301,6 +367,77 @@ function ShowProfil({ setGoogleCon }) {
                             </button>
                             <button className='ShowProfil_modal_save' onClick={handleNameSave} disabled={loadingName}>
                                 {loadingName ? t('common.loading') : t('profil.save')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {editingPassword && (
+                <div className='ShowProfil_modal_overlay' onClick={() => setEditingPassword(false)}>
+                    <div className='ShowProfil_modal' onClick={(e) => e.stopPropagation()}>
+                        <h3>{t('profil.changePassword')}</h3>
+                        {passwordError && <div className='ShowProfil_modal_error'>{passwordError}</div>}
+                        <div className='ShowProfil_modal_field'>
+                            <label>{t('profil.oldPassword')}</label>
+                            <div className='ShowProfil_modal_field_input'>
+                                <input
+                                    type={showOldPassword ? 'text' : 'password'}
+                                    value={oldPassword}
+                                    onChange={(e) => setOldPassword(e.target.value)}
+                                    placeholder={t('profil.oldPassword')}
+                                />
+                                <button type="button" className='ShowProfil_modal_field_toggle' onClick={() => setShowOldPassword(!showOldPassword)}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        {showOldPassword ? (
+                                            <>
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                            </>
+                                        )}
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div className='ShowProfil_modal_field'>
+                            <label>{t('profil.newPassword')}</label>
+                            <div className='ShowProfil_modal_field_input'>
+                                <input
+                                    type={showNewPassword ? 'text' : 'password'}
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    placeholder={t('profil.newPassword')}
+                                />
+                                <button type="button" className='ShowProfil_modal_field_toggle' onClick={() => setShowNewPassword(!showNewPassword)}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        {showNewPassword ? (
+                                            <>
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                            </>
+                                        )}
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div className='ShowProfil_modal_actions'>
+                            <button className='ShowProfil_modal_cancel' onClick={() => setEditingPassword(false)}>
+                                {t('profil.cancel')}
+                            </button>
+                            <button className='ShowProfil_modal_save' onClick={handlePasswordSave} disabled={loadingPassword || !oldPassword.trim() || !newPassword.trim()}>
+                                {loadingPassword ? t('common.loading') : t('profil.modify')}
                             </button>
                         </div>
                     </div>

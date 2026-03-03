@@ -1,23 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import "../styles/Navigation.scss";
 import "/node_modules/flag-icons/css/flag-icons.min.css";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMap } from "@fortawesome/free-regular-svg-icons";
+import { faCheckCircle, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import logoGrouping from '../assets/logoGrouping.png';
 import tofProfil from '../assets/profile.png';
 import menu from '../assets/menu.png';
 import annonce from '../assets/mobile/plus.png'
+import Modal from 'react-bootstrap/Modal';
 import SectionConnexion from "./SectionConnexion";
-import SectionCarte from "./SectionCarte";
+import SectionTracking from "./SectionTracking";
 import useUserSession from './useUserSession';
 import { RiMenuUnfold4Fill, RiMenuFold4Fill } from "react-icons/ri";
 import { FiPlusCircle } from "react-icons/fi";
 import MenuMobile from "./MenuMobile";
 import { useTranslation } from 'react-i18next';
-
+import logoOmbre from '../assets/logoOmbre.svg'
 import { firebaseSignOut } from './firebaseConfig';
 import { clearSession, getSessionData, getToken } from './sessionManager';
+import io from 'socket.io-client';
 
 function Navigation({ data, error, setGoogleCon, googleCon}) {
 
@@ -45,12 +47,79 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
   // state pour les notifications
   const [notifications, setNotifications] = useState([]);
   const [notifLoaded, setNotifLoaded] = useState(false);
+  // state pour le modal de félicitations
+  const [showCongrats, setShowCongrats] = useState(false);
+  const prevUser = useRef(user);
   
   useEffect(() => {
     if (isCon) {
       handleModalHide()
     }
+    // Afficher le modal de félicitations quand l'utilisateur vient de se connecter
+    if (!prevUser.current && user) {
+      setShowCongrats(true);
+      setTimeout(() => setShowCongrats(false), 3000);
+    }
+    prevUser.current = user;
     handleCon(); // Met à jour isCon en fonction de l'état de user (true si user est défini, false sinon)
+  }, [user]);
+
+  // Son de notification via AudioContext
+  const playNotifSound = useRef(() => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.3);
+    } catch (e) {
+      // Silencieux si AudioContext non supporté
+    }
+  });
+
+  // Connexion Socket.IO globale pour les notifications en temps réel
+  const socketRef = useRef(null);
+  useEffect(() => {
+    const token = getToken();
+    if (!token || !user) {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+      return;
+    }
+
+    socketRef.current = io(process.env.REACT_APP_API_URL, {
+      auth: { token },
+    });
+
+    // Nouveau message chat
+    socketRef.current.on("newMessageNotification", () => {
+      setNbnotif(prev => prev + 1);
+      setShowNotif(true);
+      playNotifSound.current();
+    });
+
+    // Notification backend (activation d'annonce, etc.)
+    socketRef.current.on("newNotification", () => {
+      setNbnotif(prev => prev + 1);
+      setShowNotif(true);
+      playNotifSound.current();
+    });
+
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+    };
   }, [user]);
 
   useEffect(() => {
@@ -107,8 +176,10 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
           'Authorization': `Bearer ${token}`
         }
       }).catch(() => {});
-      setNbnotif(0);
     }
+  }
+  const handleGoNotif = ()=>{
+    setNbnotif(0);
   }
   const handleShowNotif = ()=>{
     setShowNotif(true)
@@ -155,6 +226,7 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
       setGoogleCon('');
       clearSession();
       setUser(null);
+      navigate('/');
     } catch (error) {
       // Erreur silencieuse
     }
@@ -170,7 +242,7 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
   
   return (
     <>
-      <div className='header'>
+      <div className={`header${location.pathname !== '/' && location.pathname !== '/service' ? ' header--mobile-blue' : ''}`}>
         <div className='header_left'>
           <NavLink className='header_left_logo' to='/'>
             <img src={logoGrouping} alt='Logo' className='logo' />
@@ -178,13 +250,12 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
           </NavLink>
           {!modalShow3&&<img src={menu} className='header_left_menu' onClick={handleModalShow3}/>}
         </div>
-        <div className={`header_right ${isAnnonce ? 'header_right_addAnnonce' : ''}`}>
-          <FiPlusCircle className='header_right_annonce'/>
+        <div className={`header_right ${isAnnonce ? 'header_right_addAnnonce' : ''} ${isCon ? 'header_right_connected' : ''}`}>
           {/* <img className='header_right_annonce' src={annonce} alt='ajout annonce'/> */}
           {
             !isAnnonce &&
             <div className='link_nav link_nav_link' onClick={handleModalShow2}>
-              <FontAwesomeIcon icon={faMap} className="navIcon1"/>
+              <FontAwesomeIcon icon={faLocationDot} className="navIcon1"/>
               <span>{t('nav.map')}</span>
             </div>
           }
@@ -218,7 +289,7 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
                     {showNotif && nbnotif>0 && <span className="link_nav_badge">{nbnotif}</span>}
                 </div>
                 <div className="dropdown-menu link_dropdown">
-                    <NavLink className="dropdown-item link_dropdown_item" to='/chat' state={{}}>{t('nav.notifications')} {nbnotif > 0 && <span className="badge badge-dark">{nbnotif}</span>}</NavLink>
+                    <NavLink className="dropdown-item link_dropdown_item" to='/chat' state={{}} onClick={handleGoNotif}>{t('nav.notifications')} {nbnotif > 0 && <span className="badge badge-dark">{nbnotif}</span>}</NavLink>
                     {notifLoaded && notifications.length > 0 && (
                       <div className="link_dropdown_notifs">
                         {notifications.slice(0, 5).map((notif, index) => (
@@ -238,7 +309,7 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
                 </div>
             </>
           }
-          <div className='link_nav'>
+          <div className='link_nav link_nav_mob'>
             <span className="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
               {selectedLang==="FR" ? (<span className="fi fi-fr"></span>) : (<span className="fi fi-gb"></span>)}
               <span className="codeLang">{selectedLang}</span>
@@ -251,13 +322,20 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
               ))}
             </ul>
           </div>
+          {!isCon && <img src={logoOmbre} className='header_right_annonce'/>}
         </div>
       </div>
       {!isCon &&
         <SectionConnexion googleCon={googleCon} setGoogleCon={setGoogleCon} show={modalShow} onHide={handleModalHide}/>
         }
-      <SectionCarte show={modalShow2} data={data} error={error} onHide={handleModalHide2}/>
-      <MenuMobile user={user} isCon={isCon} show={modalShow3} onHide={handleModalHide3}/>
+      <SectionTracking show={modalShow2} onHide={handleModalHide2}/>
+      <MenuMobile user={user} isCon={isCon} show={modalShow3} onHide={handleModalHide3} onSignOut={handleSignOut} onShowLogin={handleModalShow} onShowTracking={handleModalShow2} nbnotif={nbnotif} setNbnotif={setNbnotif}/>
+      <Modal className="ModalCongrats" show={showCongrats} onHide={() => setShowCongrats(false)} centered>
+        <Modal.Body className="ModalCongrats_body">
+          <FontAwesomeIcon icon={faCheckCircle} className="ModalCongrats_icon"/>
+          <span className="ModalCongrats_text">{t('auth.congratsConnected')}</span>
+        </Modal.Body>
+      </Modal>
     </>
   );
 }

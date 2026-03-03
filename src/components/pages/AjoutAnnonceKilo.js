@@ -39,8 +39,22 @@ const AjoutAnnonceKilo = () => {
     const [date, setDate] = useState(dayjs()); // Stocker la date comme une chaîne
     const [kilos, setKilos] = useState('');
     const [price, setPrice] = useState('');
+    const [devise, setDevise] = useState('$');
     const [airline, setAirline] = useState('');
     const [details, setDetails] = useState('');
+
+    const devises = [
+        { code: "XAF", label: "Franc CFA (BEAC)", value: "XAF" },
+        { code: "XOF", label: "Franc CFA (BCEAO)", value: "XOF" },
+        { code: "USD", label: "Dollar américain", value: "$" },
+        { code: "EUR", label: "Euro", value: "€" },
+        { code: "GBP", label: "Livre sterling", value: "£" },
+        { code: "NGN", label: "Naira nigérian", value: "₦" },
+        { code: "KES", label: "Shilling kényan", value: "KSh" },
+        { code: "ZAR", label: "Rand sud-africain", value: "R" },
+        { code: "GHS", label: "Cedi ghanéen", value: "₵" },
+        { code: "CDF", label: "Franc congolais", value: "FC" }
+    ];
 
     const [page, setPage] = useState(1); // état de changement de page
     const [errors, setErrors] = useState({}); // Stocker les erreurs pour chaque page
@@ -163,6 +177,10 @@ const AjoutAnnonceKilo = () => {
         setErrors(prevErrors => ({ ...prevErrors, price: '' }));
     };
 
+    const handleDeviseChange = (e) => {
+        setDevise(e.target.value);
+    };
+
     const handleAirlineChange = (e) => {
         setAirline(e.target.value);
         // Clear error related to airline
@@ -195,8 +213,8 @@ const AjoutAnnonceKilo = () => {
         }
         if (!price) {
             newErrors.price = t('validation.enterKiloPrice');
-        } else if (!Number.isInteger(Number(price)) || Number(price) <= 0) {
-            newErrors.price = t('validation.pricePositiveInteger');
+        } else if (isNaN(Number(price.replace(',', '.'))) || Number(price.replace(',', '.')) <= 0) {
+            newErrors.price = t('validation.pricePositiveNumber');
         }
         return newErrors;
     };
@@ -296,9 +314,11 @@ const AjoutAnnonceKilo = () => {
 
         // Préparer les données à soumettre
         const uid = user.uid;
+        const kiloPriceValue = price.replace(',', '.');
         const valueSubmited = {
             kilosCount: parseInt(kilos, 10), // Convertir en entier
-            kiloPrice: parseInt(price, 10),  // Convertir en entier
+            kiloPrice: kiloPriceValue,
+            devise,
             company: DOMPurify.sanitize(airline, { ALLOWED_TAGS: [] }),
             description: DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }),
             status: 'kilos',
@@ -430,14 +450,31 @@ const AjoutAnnonceKilo = () => {
                             {errors.kilos && <div className="error-message text-danger">{errors.kilos}</div>}
                         </div>
                         <div className="AjoutAnnonce_inside_left_form_item_input">
-                            <label>{t('form.kiloPrice')}</label>
-                            <input
+                            <label>{t('form.selectCurrency')}</label>
+                            <select
                                 className="form-control"
-                                type="text"
-                                placeholder="10 $"
-                                value={price}
-                                onChange={handlePriceChange}
-                            />
+                                value={devise}
+                                onChange={handleDeviseChange}
+                            >
+                                {devises.map((d) => (
+                                    <option key={d.code} value={d.value}>{d.label} ({d.value})</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                    <div className="AjoutAnnonce_inside_left_form_item">
+                        <div className="AjoutAnnonce_inside_left_form_item_input">
+                            <label>{t('form.kiloPrice')}</label>
+                            <div className="input-with-devise">
+                                <input
+                                    className="form-control"
+                                    type="text"
+                                    placeholder={`10`}
+                                    value={price}
+                                    onChange={handlePriceChange}
+                                />
+                                <span className="devise-suffix">{devise}</span>
+                            </div>
                             {errors.price && <div className="error-message text-danger">{errors.price}</div>}
                         </div>
                     </div>

@@ -13,6 +13,49 @@ import DOMPurify from 'dompurify';
 import dayjs from 'dayjs';
 import { useNavigate, Navigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrash, faExclamationTriangle, faEye } from '@fortawesome/free-solid-svg-icons';
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 Mo
+
+const formatFileSize = (bytes) => {
+    if (bytes < 1024) return bytes + ' o';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' Ko';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' Mo';
+};
+
+const compressImage = (file, maxSizeMB = 2) => {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            let { width, height } = img;
+            const maxDim = 2000;
+            if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height);
+                width *= ratio;
+                height *= ratio;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const tryCompress = (q) => {
+                canvas.toBlob((blob) => {
+                    if (blob.size <= maxSizeMB * 1024 * 1024 || q <= 0.1) {
+                        const compressed = new File([blob], file.name, { type: blob.type });
+                        resolve(compressed);
+                    } else {
+                        tryCompress(q - 0.1);
+                    }
+                }, file.type, q);
+            };
+            tryCompress(0.8);
+        };
+        img.src = URL.createObjectURL(file);
+    });
+};
 
 const AjoutAnnonceContainer = () => {
     const { t, i18n } = useTranslation();
@@ -33,11 +76,11 @@ const AjoutAnnonceContainer = () => {
     const [redirectTo, setRedirectTo] = useState(null);//Etat de redirection
 
     const [selectedDepartPaysId, setSelectedDepartPaysId] = useState(null);
-    const [filteredDepartVilles, setFilteredDepartVilles] = useState([]);
+    const [departCities, setDepartCities] = useState([]);
     const [selectedDepartVilleId, setSelectedDepartVilleId] = useState(null);
 
     const [selectedDestPaysId, setSelectedDestPaysId] = useState(null);
-    const [filteredDestVilles, setFilteredDestVilles] = useState([]);
+    const [destCities, setDestCities] = useState([]);
     const [selectedDestVilleId, setSelectedDestVilleId] = useState(null);
 
 
@@ -45,12 +88,22 @@ const AjoutAnnonceContainer = () => {
     const [taille, setTaille] = useState('');
     const [file, setFile] = useState(null);
     const [company, setCompany] = useState('');
+    const [numeroBL, setNumeroBL] = useState('');
     const [details, setDetails] = useState('');
 
     const [showForm1, setShowForm1] = useState(false); // Démarrer avec AjoutAnnonce_inside_left_form2 visible
     const [nomFichier, setNomFichier] = useState('');
     const [boolNom, setBoolNom] = useState(false);
-    const [extension, setExtension] = useState(null)
+    const [extension, setExtension] = useState(null);
+    const [filePreview, setFilePreview] = useState(null);
+    const [fileSizeError, setFileSizeError] = useState(null);
+    const [isCompressing, setIsCompressing] = useState(false);
+    const [dragActive, setDragActive] = useState(false);
+    const [pendingLargeFile, setPendingLargeFile] = useState(null);
+    const [showPreviewModal, setShowPreviewModal] = useState(false);
+    const [pendingFile, setPendingFile] = useState(null);
+    const [pendingPreviewUrl, setPendingPreviewUrl] = useState(null);
+    const [fileCorrupt, setFileCorrupt] = useState(false)
     const [page, setPage] = useState(1); // état de changement de page
     const [errors, setErrors] = useState({}); // Stocker les erreurs pour chaque page
     const token = user?.token || getToken();
@@ -123,31 +176,35 @@ const AjoutAnnonceContainer = () => {
 
     const handleSelectDepartPays = (selectedId) => {
         setSelectedDepartPaysId(selectedId);
-        const selectedPays = paysVilles[selectedId - 1];
-        setFilteredDepartVilles(selectedPays ? selectedPays.villes.map((ville, index) => ({ id: index + 1, ville })) : []);
         setSelectedDepartVilleId(null);
-        // Clear errors related to departure country
         setErrors(prevErrors => ({ ...prevErrors, departPays: '', departVille: '' }));
+        if (selectedId && paysVilles[selectedId - 1]) {
+            const cities = paysVilles[selectedId - 1].villes.map((v, i) => ({ id: i + 1, ville: v }));
+            setDepartCities(cities);
+        } else {
+            setDepartCities([]);
+        }
     };
 
     const handleSelectDepartVille = (selectedId) => {
         setSelectedDepartVilleId(selectedId);
-        // Clear error related to departure city
         setErrors(prevErrors => ({ ...prevErrors, departVille: '' }));
     };
 
     const handleSelectDestPays = (selectedId) => {
         setSelectedDestPaysId(selectedId);
-        const selectedPays = paysVilles[selectedId - 1];
-        setFilteredDestVilles(selectedPays ? selectedPays.villes.map((ville, index) => ({ id: index + 1, ville })) : []);
         setSelectedDestVilleId(null);
-        // Clear errors related to destination country
         setErrors(prevErrors => ({ ...prevErrors, destPays: '', destVille: '' }));
+        if (selectedId && paysVilles[selectedId - 1]) {
+            const cities = paysVilles[selectedId - 1].villes.map((v, i) => ({ id: i + 1, ville: v }));
+            setDestCities(cities);
+        } else {
+            setDestCities([]);
+        }
     };
 
     const handleSelectDestVille = (selectedId) => {
         setSelectedDestVilleId(selectedId);
-        // Clear error related to destination city
         setErrors(prevErrors => ({ ...prevErrors, destVille: '' }));
     };
 
@@ -161,38 +218,134 @@ const AjoutAnnonceContainer = () => {
         setErrors(prevErrors => ({ ...prevErrors, kilos: '' }));
     };
 
-    const handleFileChange = (e) => {
-        const file2 =e.target.files[0];
-        if (file2) {
-            const fileType = file2.type;
-            const validImageTypes = ['image/jpeg', 'image/png'];
-            const validFileType = (fileType === 'application/pdf' || validImageTypes.includes(fileType));
+    const handleFileChange = (selectedFile) => {
+        if (!selectedFile) return;
+        setFileSizeError(null);
+        setPendingLargeFile(null);
+        setFileCorrupt(false);
 
-            if (validFileType) {
-                setFile(file2);
-                setNomFichier(file2.name);
-                setExtension(fileType);
-                // Clear error related to taille
-                setErrors(prevErrors => ({ ...prevErrors, file: '' }));
-                //console.log(file2)
+        const fileType = selectedFile.type;
+        const validTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+        if (!validTypes.includes(fileType)) {
+            setNomFichier(t('validation.onlyPdfPngJpg'));
+            setBoolNom(true);
+            setFile(null);
+            setTimeout(() => { setNomFichier(''); setBoolNom(false); }, 2500);
+            return;
+        }
+
+        if (selectedFile.size > MAX_FILE_SIZE) {
+            const sizeMB = (selectedFile.size / (1024 * 1024)).toFixed(2);
+            if (fileType.startsWith('image/')) {
+                setPendingLargeFile(selectedFile);
+                setFileSizeError({ size: sizeMB, max: 2 });
             } else {
-                setNomFichier(t('validation.onlyPdfPngJpg'));
-                setBoolNom(true)
-                e.target.value = null;
+                setFileSizeError({ size: sizeMB, max: 2 });
                 setFile(null);
-                setTimeout(() => {
-                    setNomFichier('');
-                    setBoolNom(false)
-                }, 2500);
             }
+            return;
+        }
+
+        // Ouvrir le modal de prévisualisation
+        openPreviewModal(selectedFile);
+    };
+
+    const openPreviewModal = (selectedFile) => {
+        setPendingFile(selectedFile);
+        setFileCorrupt(false);
+        const url = URL.createObjectURL(selectedFile);
+        setPendingPreviewUrl(url);
+        setShowPreviewModal(true);
+    };
+
+    const confirmFile = () => {
+        if (!pendingFile || fileCorrupt) return;
+        setFile(pendingFile);
+        setNomFichier(pendingFile.name);
+        setExtension(pendingFile.type);
+        setFileSizeError(null);
+        setPendingLargeFile(null);
+        setErrors(prev => ({ ...prev, file: '' }));
+        if (pendingFile.type.startsWith('image/')) {
+            setFilePreview(pendingPreviewUrl);
+        } else {
+            setFilePreview(pendingPreviewUrl);
+        }
+        setPendingFile(null);
+        setPendingPreviewUrl(null);
+        setShowPreviewModal(false);
+    };
+
+    const cancelPreview = () => {
+        if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+        setPendingFile(null);
+        setPendingPreviewUrl(null);
+        setFileCorrupt(false);
+        setShowPreviewModal(false);
+        const input = document.getElementById('file');
+        if (input) input.value = '';
+    };
+
+    const handlePreviewError = () => {
+        setFileCorrupt(true);
+    };
+
+    const handleCompress = async () => {
+        if (!pendingLargeFile) return;
+        setIsCompressing(true);
+        const compressed = await compressImage(pendingLargeFile);
+        setIsCompressing(false);
+        openPreviewModal(compressed);
+        setFileSizeError(null);
+        setPendingLargeFile(null);
+    };
+
+    const removeFile = () => {
+        setFile(null);
+        setNomFichier('');
+        setExtension(null);
+        setFileSizeError(null);
+        setPendingLargeFile(null);
+        if (filePreview) URL.revokeObjectURL(filePreview);
+        setFilePreview(null);
+        const input = document.getElementById('file');
+        if (input) input.value = '';
+    };
+
+    // Ouvrir le modal pour re-prévisualiser un fichier déjà importé
+    const reopenPreview = () => {
+        if (filePreview) {
+            setPendingPreviewUrl(filePreview);
+            setPendingFile(null);
+            setFileCorrupt(false);
+            setShowPreviewModal(true);
+        }
+    };
+
+    const handleDrag = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true);
+        else if (e.type === 'dragleave') setDragActive(false);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragActive(false);
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFileChange(e.dataTransfer.files[0]);
         }
     };
 
 
     const handleCompanyChange = (e) => {
         setCompany(e.target.value);
-        // Clear error related to airline
         setErrors(prevErrors => ({ ...prevErrors, company: '' }));
+    };
+    const handleNumeroBLChange = (e) => {
+        setNumeroBL(e.target.value);
+        setErrors(prevErrors => ({ ...prevErrors, numeroBL: '' }));
     };
     const handleDetailsChange = (e) => {
         setDetails(e.target.value);
@@ -203,9 +356,9 @@ const AjoutAnnonceContainer = () => {
     const validatePage1 = () => {
         const newErrors = {};
         if (!selectedDepartPaysId) newErrors.departPays = t('validation.enterDepartureCountry');
-        if (!selectedDepartVilleId) newErrors.departVille = t('validation.enterDepartureCity');
+        else if (departCities.length > 0 && !selectedDepartVilleId) newErrors.departVille = t('validation.enterDepartureCity');
         if (!selectedDestPaysId) newErrors.destPays = t('validation.enterDestinationCountry');
-        if (!selectedDestVilleId) newErrors.destVille = t('validation.enterDestinationCity');
+        else if (destCities.length > 0 && !selectedDestVilleId) newErrors.destVille = t('validation.enterDestinationCity');
         return newErrors;
     };
     const validatePage2 = () => {
@@ -232,6 +385,10 @@ const AjoutAnnonceContainer = () => {
         // } else if (!companyRegex.test(company)) {
         //     newErrors.company = 'Le nom de la compagnie aérienne ne doit pas contenir de caractères spéciaux à l\'exception de - \' ( ).';
         // }
+
+        if (!numeroBL) {
+            newErrors.numeroBL = t('validation.enterBLNumber');
+        }
 
         if (!details) {
             newErrors.details = t('validation.enterAdditionalDetails');
@@ -317,8 +474,12 @@ const AjoutAnnonceContainer = () => {
             const uid = user.uid;
             const formData = new FormData();
 
-            formData.append('startCity', paysVilles[selectedDepartPaysId - 1].villes[selectedDepartVilleId - 1]);
-            formData.append('endCity', paysVilles[selectedDestPaysId - 1].villes[selectedDestVilleId - 1]);
+            const departCountryName = paysVilles[selectedDepartPaysId - 1].pays;
+            const destCountryName = paysVilles[selectedDestPaysId - 1].pays;
+            const departCityName = selectedDepartVilleId ? departCities[selectedDepartVilleId - 1].ville : departCountryName;
+            const destCityName = selectedDestVilleId ? destCities[selectedDestVilleId - 1].ville : destCountryName;
+            formData.append('startCity', departCityName);
+            formData.append('endCity', destCityName);
             //on arrondi la date à la fin du mois
             const roundToEndOfMonth=(date)=>{
                 // Vérifie si la date est un objet Date, sinon la convertir
@@ -340,12 +501,13 @@ const AjoutAnnonceContainer = () => {
             formData.append('dateOfDeparture', convertToISOString(date));
             formData.append('pieds', parseInt(taille, 10));
             formData.append('company', company);
+            formData.append('numeroBL', DOMPurify.sanitize(numeroBL, { ALLOWED_TAGS: [] }));
             formData.append('description', DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }));
             formData.append('userId', uid);
             formData.append('status', 'kilos');
             formData.append('dateDepart', formatDateLocalized(date));
-            formData.append('pays_depart', paysVilles[selectedDepartPaysId - 1].pays);
-            formData.append('pays_arrivee', paysVilles[selectedDestPaysId - 1].pays);
+            formData.append('pays_depart', departCountryName);
+            formData.append('pays_arrivee', destCountryName);
             formData.append('coords', JSON.stringify(coordinates));  // Si les coordonnées sont un objet ou un tableau
             let link = '';
             if (extension==='application/pdf') {
@@ -421,16 +583,17 @@ const AjoutAnnonceContainer = () => {
                             />
                             {errors.departPays && <div className="error-message text-danger">{errors.departPays}</div>}
                         </div>
-                        <div className="AjoutAnnonce_inside_left_form_item_i">
-                            <SelectDepart
-                                villes={filteredDepartVilles}
-                                onSelect={handleSelectDepartVille}
-                                selected={selectedDepartVilleId}
-                                labeled={t('form.departureCity')}
-                                disabled={!selectedDepartPaysId}
-                            />
-                            {errors.departVille && <div className="error-message text-danger">{errors.departVille}</div>}
-                        </div>
+                        {departCities.length > 0 && (
+                            <div className="AjoutAnnonce_inside_left_form_item_i">
+                                <SelectDepart
+                                    villes={departCities}
+                                    onSelect={handleSelectDepartVille}
+                                    selected={selectedDepartVilleId}
+                                    labeled={t('form.departureCity')}
+                                />
+                                {errors.departVille && <div className="error-message text-danger">{errors.departVille}</div>}
+                            </div>
+                        )}
                     </div>
                     <div className="AjoutAnnonce_inside_left_form_label mt-5">
                         <span className="span1">{t('form.destination')}</span>
@@ -446,16 +609,17 @@ const AjoutAnnonceContainer = () => {
                             />
                             {errors.destPays && <div className="error-message text-danger">{errors.destPays}</div>}
                         </div>
-                        <div className="AjoutAnnonce_inside_left_form_item_i">
-                            <SelectDepart
-                                villes={filteredDestVilles}
-                                onSelect={handleSelectDestVille}
-                                selected={selectedDestVilleId}
-                                labeled={t('form.destinationCity')}
-                                disabled={!selectedDestPaysId}
-                            />
-                            {errors.destVille && <div className="error-message text-danger">{errors.destVille}</div>}
-                        </div>
+                        {destCities.length > 0 && (
+                            <div className="AjoutAnnonce_inside_left_form_item_i">
+                                <SelectDepart
+                                    villes={destCities}
+                                    onSelect={handleSelectDestVille}
+                                    selected={selectedDestVilleId}
+                                    labeled={t('form.destinationCity')}
+                                />
+                                {errors.destVille && <div className="error-message text-danger">{errors.destVille}</div>}
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className={`AjoutAnnonce_inside_left_form2 ${page === 2 ? '' : 'd-none'}`}>
@@ -475,52 +639,148 @@ const AjoutAnnonceContainer = () => {
                     <div className="AjoutAnnonce_inside_left_form_item">
                         <div className="AjoutAnnonce_inside_left_form_item_input">
                             <label>{t('form.enterSize')}</label>
-                            <input
+                            <select
                                 className="form-control"
-                                type="text"
-                                placeholder={t('form.size')}
                                 value={taille}
                                 onChange={handleTailleChange}
-                            />
+                            >
+                                <option value="">{t('form.selectSize')}</option>
+                                <option value="20">{t('form.size20')}</option>
+                                <option value="40">{t('form.size40')}</option>
+                                <option value="401">{t('form.size40h')}</option>
+                                <option value="45">{t('form.size45')}</option>
+                            </select>
                             {errors.taille && <div className="error-message text-danger">{errors.taille}</div>}
                         </div>
                         <div className="AjoutAnnonce_inside_left_form_item_input">
                             <span className="labelTitle">{t('form.insertDraft')}</span>
-                            <label htmlFor="file" className="labelFile">
-                                {
-                                    nomFichier==='' ?
-                                    (
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="36.678" height="38" viewBox="0 0 36.678 38">
-                                            <g id="Groupe_776" data-name="Groupe 776" transform="translate(-2482.365 -4007.877)">
-                                                <g id="Groupe_774" data-name="Groupe 774">
-                                                    <path id="Tracé_609" data-name="Tracé 609" d="M2507.629,4044.877h-20.264a4,4,0,0,1-4-4v-28a4,4,0,0,1,4-4h13.628l10.636,10.223v3.84" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                                                    <path id="Tracé_610" data-name="Tracé 610" d="M2499.736,4009.09v8.529a3,3,0,0,0,3,3h8.893" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                                                </g>
-                                                <line id="Ligne_390" data-name="Ligne 390" y2="13.181" transform="translate(2511.682 4028.247)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                                                <g id="Groupe_775" data-name="Groupe 775">
-                                                    <line id="Ligne_391" data-name="Ligne 391" x2="12.993" transform="translate(2505.05 4034.837)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
-                                                </g>
+
+                            {!file ? (
+                                <div
+                                    className={`draft-dropzone ${dragActive ? 'draft-dropzone--active' : ''}`}
+                                    onDragEnter={handleDrag}
+                                    onDragOver={handleDrag}
+                                    onDragLeave={handleDrag}
+                                    onDrop={handleDrop}
+                                    onClick={() => document.getElementById('file').click()}
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36.678 38">
+                                        <g transform="translate(-2482.365 -4007.877)">
+                                            <g>
+                                                <path d="M2507.629,4044.877h-20.264a4,4,0,0,1-4-4v-28a4,4,0,0,1,4-4h13.628l10.636,10.223v3.84" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                                                <path d="M2499.736,4009.09v8.529a3,3,0,0,0,3,3h8.893" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
                                             </g>
-                                        </svg>
+                                            <line y2="13.181" transform="translate(2511.682 4028.247)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                                            <g>
+                                                <line x2="12.993" transform="translate(2505.05 4034.837)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"/>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <div className="draft-dropzone__text">
+                                        <span className="draft-dropzone__title">{t('form.dragDropHere')}</span>
+                                        <span className="draft-dropzone__hint">PDF, PNG, JPG — {t('form.maxFileSize', { size: 2 })}</span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="draft-preview">
+                                    <div className="draft-preview__thumb">
+                                        {extension === 'application/pdf' ? (
+                                            <img src={pdfCheck} alt="pdf" />
+                                        ) : filePreview ? (
+                                            <img src={filePreview} alt="preview" />
+                                        ) : extension === 'image/jpeg' ? (
+                                            <img src={jpg} alt="jpeg" />
+                                        ) : (
+                                            <img src={filePng} alt="png" />
+                                        )}
+                                    </div>
+                                    <div className="draft-preview__info">
+                                        <span className="draft-preview__name">{nomFichier}</span>
+                                        <span className="draft-preview__size">{formatFileSize(file.size)}</span>
+                                    </div>
+                                    <button type="button" className="draft-preview__eye" onClick={reopenPreview}>
+                                        <FontAwesomeIcon icon={faEye} />
+                                    </button>
+                                    <button type="button" className="draft-preview__remove" onClick={removeFile}>
+                                        <FontAwesomeIcon icon={faTrash} />
+                                    </button>
+                                </div>
+                            )}
 
-                                    )
-                                    :
-                                    (
-                                        extension ==='application/pdf' ?
-                                        <img src={pdfCheck} alt="pdf de validation"/>
-                                        :
-                                        (
-                                            extension==='image/jpeg' ?
-                                            <img src={jpg} alt="jpeg de validation"/>
-                                            :
-                                            <img src={filePng} alt="png de validation"/>
+                            {boolNom && (
+                                <div className="nomFichier nomFichier_error">{nomFichier}</div>
+                            )}
 
-                                        )
-                                    )
-                                }
-                                <span className={`nomFichier ${boolNom && 'nomFichier_error'}`}>{nomFichier}</span>
-                            </label>
-                            <input className="form-control file" type="file" id="file" onChange={handleFileChange}/>
+                            {fileSizeError && (
+                                <div className="draft-size-alert">
+                                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                                    <div className="draft-size-alert__text">
+                                        <span>{t('form.fileTooLarge', { max: fileSizeError.max, size: fileSizeError.size })}</span>
+                                        {pendingLargeFile && (
+                                            <>
+                                                <span>{t('form.compressQuestion')}</span>
+                                                <button type="button" className="draft-size-alert__btn" onClick={handleCompress} disabled={isCompressing}>
+                                                    {isCompressing ? t('form.compressing') : t('form.compress')}
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {showPreviewModal && (
+                                <div className="draft-preview-modal-overlay" onClick={pendingFile ? cancelPreview : () => setShowPreviewModal(false)}>
+                                    <div className="draft-preview-modal" onClick={(e) => e.stopPropagation()}>
+                                        <div className="draft-preview-modal__content">
+                                            {fileCorrupt ? (
+                                                <div className="draft-preview-modal__corrupt">
+                                                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                                                    <span>{t('form.fileCorrupt')}</span>
+                                                </div>
+                                            ) : pendingPreviewUrl && (
+                                                (pendingFile ? pendingFile.type === 'application/pdf' : extension === 'application/pdf') ? (
+                                                    <object
+                                                        data={pendingPreviewUrl}
+                                                        type="application/pdf"
+                                                        className="draft-preview-modal__pdf"
+                                                    >
+                                                        <div className="draft-preview-modal__corrupt">
+                                                            <FontAwesomeIcon icon={faExclamationTriangle} />
+                                                            <span>{t('form.fileCorrupt')}</span>
+                                                        </div>
+                                                    </object>
+                                                ) : (
+                                                    <img
+                                                        src={pendingPreviewUrl}
+                                                        alt="preview"
+                                                        onError={handlePreviewError}
+                                                    />
+                                                )
+                                            )}
+                                        </div>
+                                        <div className="draft-preview-modal__actions">
+                                            {pendingFile ? (
+                                                <>
+                                                    <button type="button" className="draft-preview-modal__btn draft-preview-modal__btn--cancel" onClick={cancelPreview}>
+                                                        {t('common.cancel')}
+                                                    </button>
+                                                    {!fileCorrupt && (
+                                                        <button type="button" className="draft-preview-modal__btn draft-preview-modal__btn--confirm" onClick={confirmFile}>
+                                                            {t('form.validate')}
+                                                        </button>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <button type="button" className="draft-preview-modal__btn draft-preview-modal__btn--cancel" onClick={() => setShowPreviewModal(false)}>
+                                                    {t('header.close')}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            <input className="form-control file" type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => handleFileChange(e.target.files[0])}/>
                             {errors.file && <div className="error-message text-danger">{errors.file}</div>}
                         </div>
                     </div>
@@ -540,6 +800,19 @@ const AjoutAnnonceContainer = () => {
                                 onChange={handleCompanyChange}
                             />
                             {errors.company && <div className="error-message text-danger">{errors.company}</div>}
+                        </div>
+                    </div>
+                    <div className="AjoutAnnonce_inside_left_form_item mt-3">
+                        <div className="AjoutAnnonce_inside_left_form_item_input not_marge">
+                            <label>{t('form.enterBLNumber')}</label>
+                            <input
+                                className="form-control"
+                                type="text"
+                                placeholder={t('form.blNumber')}
+                                value={numeroBL}
+                                onChange={handleNumeroBLChange}
+                            />
+                            {errors.numeroBL && <div className="error-message text-danger">{errors.numeroBL}</div>}
                         </div>
                     </div>
                     <div className="AjoutAnnonce_inside_left_form_item mt-3">

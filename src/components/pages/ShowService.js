@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import '../../styles/AnnonceConteneur.scss';
 import '../../styles/ShowService.scss';
@@ -24,6 +24,7 @@ import port4 from '../../assets/GSEZ-Port4.webp';
 import aero1 from '../../assets/aero1.webp';
 import aero2 from '../../assets/aero2.webp';
 import aero3 from '../../assets/aero3.webp';
+import { getToken } from '../sessionManager';
 
 
 function ShowService({ data, error, isLoaded }) {
@@ -39,6 +40,9 @@ function ShowService({ data, error, isLoaded }) {
   const [data2, setData2] = useState(data);
   const [isLoaded2, setIsLoaded2] = useState(isLoaded);
   const { formData } = routeLocation.state || {};
+
+  const [likesData, setLikesData] = useState({});
+  const token = getToken();
 
   const items = content === 'Kilos' ? data.kilos : data.containers;
   const port = [port1, port2, port3, port4];
@@ -172,11 +176,35 @@ const filteredItems = selectedTransport !== 'Kilos'
     );
   });
 
-  // désactivation du bouton de validation
+  // Fetch likes for filtered items
   useEffect(() => {
-    if (filteredItems.length===0 && formData?.type === 'recherche') {
-    }
-  }, []);
+    if (!token || filteredItems.length === 0) return;
+    const ids = filteredItems.map(item => item._id);
+    fetch(`${process.env.REACT_APP_API_URL}/api/like/counts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ announcementIds: ids })
+    })
+    .then(res => res.json())
+    .then(result => { if (result.status === 0) setLikesData(result.likes || {}); })
+    .catch(() => {});
+  }, [filteredItems, token]);
+
+  const handleLike = useCallback((id) => {
+    if (!token) return;
+    fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ announcementId: id })
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === 0) {
+        setLikesData(prev => ({ ...prev, [id]: { count: result.count, liked: result.liked } }));
+      }
+    })
+    .catch(() => {});
+  }, [token]);
 
   return (
     <>
@@ -265,20 +293,27 @@ const filteredItems = selectedTransport !== 'Kilos'
                     filteredItems.map((item, index) => {
                       const dateToFormat = new Date(item.dateOfDeparture);
                       const dateDepart = format(dateToFormat, "d MMMM yyyy", { locale: dateLocale });
-                      return <CardAnnonceContainer 
+                      return <CardAnnonceContainer
                         typeCard={selectedTransport === 'Kilos' ? 'kilo' : 'conteneur'}
-                        port1={selectedTransport === 'Kilos' ?  getPortByIndex(aero, index) :  getPortByIndex(port, index)} 
-                        container={selectedTransport === 'Kilos' ? plane : container} 
+                        port1={selectedTransport === 'Kilos' ?  getPortByIndex(aero, index) :  getPortByIndex(port, index)}
+                        container={selectedTransport === 'Kilos' ? plane : container}
                         key={index}
                         nameStartCity={item.startCity2?.name}
                         codeStartCity={item.startCity2?.code}
                         nameEndCity={item.endCity2?.name}
                         codeEndCity={item.endCity2?.code}
+                        countryStart={item.startCity2?.country}
+                        countryEnd={item.endCity2?.country}
                         kilosCount={item.kilosCount}
                         company={item.company}
+                        transitaire={item.transitaire}
                         dateDepart={dateDepart}
                         _id={item._id}
                         date={item.date}
+                        views={item.views}
+                        likes={likesData[item._id]?.count}
+                        liked={likesData[item._id]?.liked}
+                        onLike={token ? handleLike : undefined}
                       />;
                     })
                     :

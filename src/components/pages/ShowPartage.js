@@ -14,13 +14,15 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { enUS } from 'date-fns/locale';
 import image from '../../assets/Image.png';
-import { faHeart } from '@fortawesome/free-regular-svg-icons';
+import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
+import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
 import { NavLink } from 'react-bootstrap';
 import SectionConnexion from "../SectionConnexion";
 import useUserSession from '../useUserSession';
 import { getToken } from '../sessionManager';
 import useElapsedTime from '../useElapsedTime';
 import tofProfil from '../../assets/profile.png';
+import { getCountryCode } from '../../utils/countryFlags';
 
 function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
   const { t, i18n } = useTranslation();
@@ -39,6 +41,8 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
   const elapsedTime = useElapsedTime(postDate);
   //on choisit un etat pour savoir si le bouton de conversation a été cliqué
   const [isClicked, setIsClicked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [liked, setLiked] = useState(false);
 
 
   //comportement lorsqu'on affiche/ferme le popup de connexion
@@ -93,12 +97,18 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
     //setIsLoaded(false);
     //setLoading(true)
     /* alert('On n\'affiche pas') */
-    fetch(`${process.env.REACT_APP_API_URL}/api/annonce/getannonce`, {
+    // Générer ou récupérer un identifiant unique pour le tracking des vues
+    let deviceId = localStorage.getItem('deviceId');
+    if (!deviceId) {
+      deviceId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2) + Date.now().toString(36);
+      localStorage.setItem('deviceId', deviceId);
+    }
+    fetch(`${process.env.REACT_APP_API_URL}/api/annonce/getannoncee`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json' // Ajoutez les en-têtes appropriés pour le JSON
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ id }) // Assurez-vous que le corps est une chaîne JSON
+        body: JSON.stringify({ id, phoneId: deviceId })
     })
         .then(res => res.json())
         .then(
@@ -137,6 +147,41 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
     handleCon(); // Met à jour isCon en fonction de l'état de user (true si user est défini, false sinon)
   }, [user]);
 
+
+  // Fetch like status for this announcement
+  useEffect(() => {
+    if (!token || !id) return;
+    fetch(`${process.env.REACT_APP_API_URL}/api/like/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ announcementId: id })
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === 0) {
+        setLikeCount(result.count);
+        setLiked(result.liked);
+      }
+    })
+    .catch(() => {});
+  }, [id, token]);
+
+  const handleLike = () => {
+    if (!token) return;
+    fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ announcementId: id })
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === 0) {
+        setLikeCount(result.count);
+        setLiked(result.liked);
+      }
+    })
+    .catch(() => {});
+  };
 
   const goBack = () => {
     navigate(-1); // -1 revient à la page précédente
@@ -180,8 +225,11 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                   <div className='ShowPartage_inside_header_in3'>
                     <div className='departArrivee'>
                         <div className='departArrivee1'>
-                            <span className='departArrivee1_ville'>{item?.startCity2?.code}</span>
-                            <span className='departArrivee1_trans'>{item?.startCity2?.name}</span>
+                            <span className='departArrivee1_ville'>
+                                {getCountryCode(item?.startCity2?.country) && <span className={`fi fi-${getCountryCode(item?.startCity2?.country)}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0', fontSize: content === 'Conteneurs' ? '20px' : '18px'}}></span>}
+                                {content !== 'Conteneurs' && item?.startCity2?.code}
+                            </span>
+                            <span className='departArrivee1_trans'>{content === 'Conteneurs' ? item?.startCity2?.country : item?.startCity2?.name}</span>
                         </div>
                         <div className='departArrivee2'>
                             <div className='departArrivee2_spin1'>
@@ -195,17 +243,26 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                             <span className='departArrivee2_spin2'></span>
                         </div>
                         <div className='departArrivee1'>
-                            <span className='departArrivee1_ville'>{item?.endCity2?.code}</span>
-                            <span className='departArrivee1_trans'>{item?.endCity2?.name}</span>
+                            <span className='departArrivee1_ville'>
+                                {getCountryCode(item?.endCity2?.country) && <span className={`fi fi-${getCountryCode(item?.endCity2?.country)}`} style={{marginRight: content !== 'Conteneurs' ? '6px' : '0', fontSize: content === 'Conteneurs' ? '20px' : '18px'}}></span>}
+                                {content !== 'Conteneurs' && item?.endCity2?.code}
+                            </span>
+                            <span className='departArrivee1_trans'>{content === 'Conteneurs' ? item?.endCity2?.country : item?.endCity2?.name}</span>
                         </div>
                     </div>
                   </div>
                   <div className='ShowPartage_inside_header_in4'>
                     <div className='ShowPartage_inside_header_in4_compagnie'>
-                    {content === 'Kilos' && 
+                    {content === 'Kilos' &&
                         <>
                           <img src={compagnie} alt='compagnie'/>
                           <span>{item?.company}</span>
+                        </>
+                    }
+                    {content === 'Conteneurs' && item?.transitaire &&
+                        <>
+                          <img src={compagnie} alt='compagnie'/>
+                          <span>{item?.transitaire}</span>
                         </>
                     }
                     </div>
@@ -218,7 +275,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                             <FontAwesomeIcon icon={faCircle} className="point"/>
                         </div>
                         <div>
-                            <span>1200 </span>
+                            <span>{dataAllAnnounces?.annonce?.views || 0} </span>
                             <span>{t('showPartage.views')}</span>
                         </div>
                         <div>
@@ -253,7 +310,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                             (
                               <p>
                                 <span>{t('showPartage.pricePerKilo')} :</span>
-                                <span>{item?.kiloPrice+' $'}</span>
+                                <span>{item?.kiloPrice} {item?.devise || '$'}</span>
                               </p>
                             )
                           }
@@ -297,8 +354,8 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                               <span className='nbPartage'>{content === 'Kilos' ?  dataAllAnnounces.sum+' '+t('showPartage.sharedBaggage') : dataAllAnnounces.sum+' '+t('showPartage.sharedContainers')} </span>
                             </div>
                         </div>
-                        <div className='ShowPartage_inside_content_in_right1_like'>
-                          <span>23</span> <FontAwesomeIcon icon={faHeart}/>
+                        <div className='ShowPartage_inside_content_in_right1_like' onClick={handleLike} style={{cursor: token ? 'pointer' : 'default'}}>
+                          <span>{likeCount}</span> <FontAwesomeIcon icon={liked ? faHeartSolid : faHeartRegular} className={liked ? 'liked' : ''}/>
                         </div>
                         <div className='ShowPartage_inside_content_in_right1_chat'>
                           <div className='btnChat' onClick={handleModalShow}>

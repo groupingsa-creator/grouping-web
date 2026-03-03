@@ -13,6 +13,29 @@ $radius2 : 5px;
 $shadow1 : 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 $shadow2 :1px 1px 15px #023e8cdb;
 
+$breakpoint-xs: 320px;
+$breakpoint-sm: 480px;
+$breakpoint-md: 1012px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-xxl: 1920px;
+
+@mixin respond-to($breakpoint) {
+    @if $breakpoint == xs {
+       @media (min-width: $breakpoint-xs) and (max-width: $breakpoint-sm) { @content; }
+    } @else if $breakpoint == sm {
+       @media (min-width: $breakpoint-sm) and (max-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == md {
+       @media (min-width: $breakpoint-md) { @content; }
+    } @else if $breakpoint == lg {
+       @media (min-width: $breakpoint-lg) { @content; }
+    } @else if $breakpoint == xl {
+       @media (min-width: $breakpoint-xl) { @content; }
+    } @else if $breakpoint == xxl {
+       @media (min-width: $breakpoint-xxl) { @content; }
+    }
+}
+
 .AjoutAnnonceSuccess{
     min-height: 100vh;
     width:100%;
@@ -24,16 +47,37 @@ $shadow2 :1px 1px 15px #023e8cdb;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-top: 50px;
+    @include respond-to(xs) {
+        padding: 20px 15px;
+    }
+    @include respond-to(sm) {
+        padding: 20px;
+    }
     &_inside{
         display: flex;
         align-items: center;
         flex-direction: column;
+        @include respond-to(xs) {
+            width: 100%;
+        }
+        @include respond-to(sm) {
+            width: 100%;
+        }
         &2{
             display: flex;
             align-items: center;
             justify-content: space-between;
             width: 707px;
             margin-top: 65px;
+            @include respond-to(xs) {
+                width: 100%;
+                margin-top: 100px;
+            }
+            @include respond-to(sm) {
+                width: 100%;
+                margin-top: 100px;
+            }
             &_step{
                 height: 29px;
                 width: 29px;
@@ -47,6 +91,11 @@ $shadow2 :1px 1px 15px #023e8cdb;
                 background: transparent;
                 transition: 1s;
                 font-size: 16px;
+                @include respond-to(xs) {
+                    height: 25px;
+                    width: 25px;
+                    font-size: 13px;
+                }
                 &:hover{
                     background: $color1;
                     color: white;
@@ -64,6 +113,12 @@ $shadow2 :1px 1px 15px #023e8cdb;
                 width: 245px;
                 height: 3px;
                 background: $color1;
+                @include respond-to(xs) {
+                    width: 80px;
+                }
+                @include respond-to(sm) {
+                    width: 150px;
+                }
             }
 
         }
@@ -78,6 +133,14 @@ $shadow2 :1px 1px 15px #023e8cdb;
             font-weight: bold;
             padding-left: 1%;
             padding-right: 3%;
+            @include respond-to(xs) {
+                width: 100%;
+                font-size: 10px;
+            }
+            @include respond-to(sm) {
+                width: 100%;
+                font-size: 12px;
+            }
         }
         &4{
             display: flex;
@@ -87,30 +150,72 @@ $shadow2 :1px 1px 15px #023e8cdb;
             margin-top: 20px;
             color: $color1;
             margin-top: 60px;
+            @include respond-to(xs) {
+                width: 100%;
+                margin-top: 30px;
+            }
+            @include respond-to(sm) {
+                width: 100%;
+                margin-top: 40px;
+            }
             h2{
                 font-size: 35px;
                 width: 100%;
                 font-weight: bold;
                 margin-bottom: 0;
                 text-align: center;
+                @include respond-to(xs) {
+                    font-size: 22px;
+                }
+                @include respond-to(sm) {
+                    font-size: 28px;
+                }
             }
             span{
                 font-size: 26px;
                 margin-bottom: 20px;
                 text-align: center;
                 width: 496px;
+                @include respond-to(xs) {
+                    width: 100%;
+                    font-size: 16px;
+                }
+                @include respond-to(sm) {
+                    width: 100%;
+                    font-size: 20px;
+                }
             }
             svg{
                 margin-top: 15px;
+                @include respond-to(xs) {
+                    max-width: 180px;
+                    height: auto;
+                }
+                @include respond-to(sm) {
+                    max-width: 220px;
+                    height: auto;
+                }
             }
             .btn_showAnnonce{
                 color: white;
                 background: $color1;
                 font-size: 24px;
-                width: 303px;
+                min-width: 303px;
                 height: 56px;
                 font-weight: bold;
-                margin-top: 30px;
+                margin-top: 25px;
+                @include respond-to(xs) {
+                    width: 100%;
+                    font-size: 18px;
+                    height: 48px;
+                    margin-top: 20px;
+                }
+                @include respond-to(sm) {
+                    width: 100%;
+                    max-width: 303px;
+                    font-size: 20px;
+                    height: 50px;
+                }
             }
 
         }

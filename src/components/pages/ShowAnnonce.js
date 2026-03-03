@@ -186,12 +186,17 @@ function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
                                         codeStartCity={item.startCity2?.code}
                                         nameEndCity={item.endCity2?.name}
                                         codeEndCity={item.endCity2?.code}
+                                        countryStart={item.startCity2?.country}
+                                        countryEnd={item.endCity2?.country}
                                         kilosCount={item.kilosCount}
                                         company={item.company}
                                         dateDepart={dateDepart}
                                         _id={item._id}
                                         index={index}
                                         date={item.date}
+                                        views={item.views}
+                                        isOwner={true}
+                                        onEdit={(id) => navigate(`/editAnnonce/kilo/${id}`)}
                                     />
                                     );
                                 })}
@@ -202,14 +207,20 @@ function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
                                         port1={port1}
                                         typeCard='conteneur'
                                         key={index}
-                                        nameStartCity={item.startCity2.name}
-                                        codeStartCity={item.startCity2.code}
-                                        nameEndCity={item.endCity2.name}
-                                        codeEndCity={item.endCity2.code}
+                                        nameStartCity={item.startCity2?.name}
+                                        codeStartCity={item.startCity2?.code}
+                                        nameEndCity={item.endCity2?.name}
+                                        codeEndCity={item.endCity2?.code}
+                                        countryStart={item.startCity2?.country}
+                                        countryEnd={item.endCity2?.country}
                                         dateDepart={dateDepart}
                                         _id={item._id}
                                         index={index}
                                         date={item.date}
+                                        transitaire={item.transitaire}
+                                        views={item.views}
+                                        isOwner={true}
+                                        onEdit={(id) => navigate(`/editAnnonce/container/${id}`)}
                                     />;
                                     })
                                 }

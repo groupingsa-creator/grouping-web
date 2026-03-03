@@ -12,11 +12,14 @@ import DepartImminentContent from './DepartImminentContent';
 import { format } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
+import { getCountryCode } from '../utils/countryFlags';
+import { useNavigate } from 'react-router-dom';
 
 
 
 function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const dateLocale = i18n.language === 'en' ? enUS : fr;
   const [selectedTransport, setSelectedTransport] = useState('Avion');
   const [selectedCountry, setSelectedCountry] = useState(null);
@@ -44,7 +47,7 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
 
     }
   }, [selectedTransport])
-  
+
   useEffect(() => {
     // Filtrer les données en fonction du transport sélectionné
     const filteredData = selectedTransport === 'Avion'
@@ -69,9 +72,9 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
       }
     }
 
-    //on recupere les villes correspondantes ...recentData.map(kilo => kilo.startCity2.name), et ...recentData.map(container => container.startCity2.name), 
+    //on recupere les villes correspondantes ...recentData.map(kilo => kilo.startCity2.name), et ...recentData.map(container => container.startCity2.name),
 
-    const countriesM = selectedTransport === 'Avion' 
+    const countriesM = selectedTransport === 'Avion'
     ? Array.from(new Set(
         [...recentData.map(kilo => kilo.endCity2.name)]
       ))
@@ -86,15 +89,20 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
       const dateToFormat = new Date(item.dateOfDeparture);
       const dateDepart = format(dateToFormat, "d MMMM yyyy", { locale: dateLocale });
       return {
+        _id: item._id,
         startCity: item.startCity,
         endCity: item.endCity,
         dateOfDeparture: dateDepart,
         kilosCount: item.kilosCount || '', // selon que ce soit kilo ou container
         kiloPrice: item.kiloPrice || '', // même principe pour le prix
         company: item.company || '',
+        transitaire: item.transitaire || '',
         codeStart : item.startCity2.code,
         codeEnd : item.endCity2.code,
-        date : item.date
+        countryStart: item.startCity2.country,
+        countryEnd: item.endCity2.country,
+        date : item.date,
+        views: item.views || 0
       };
     });
     //on met à jour le temps ecouler depuis le post de l'annonce
@@ -103,13 +111,13 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
     setSimplifiedData(simplifyData);
   }, [isLoaded, selectedTransport, selectedCountry]);
 
-  
+
   // useEffect pour mettre à jour selectedCountry après chargement des données
   useEffect(() => {
-    if (isLoaded && countries.length > 0) {
-      setSelectedCountry(countries[0]); // Met à jour selectedCountry avec la première valeur disponible
+    if (isLoaded && countries.length > 0 && !selectedCountry) {
+      setSelectedCountry(countries[0]);
     }
-  }, [isLoaded, selectedTransport]);
+  }, [isLoaded, selectedTransport, countries]);
 
   // Filtrage des données selon le transport et le pays sélectionné
   // const filteredData = selectedTransport === 'Avion'
@@ -160,7 +168,7 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
         </div>
         <div className='inside_content'>
           <div className='inside_content_left'>
-              <div className={selectedTransport==='Avion' ? 'inside_content_left_in inside_content_left_in_kilo' : 'inside_content_left_in inside_content_left_in_container'}>
+              <div className={selectedTransport==='Avion' ? 'inside_content_left_in inside_content_left_in_kilo' : 'inside_content_left_in inside_content_left_in_container'} onClick={() => simplifiedData[0]?._id && navigate(`/service/${selectedTransport === 'Avion' ? 'Kilos' : 'Conteneurs'}/${simplifiedData[0]._id}`)} style={{cursor: 'pointer'}}>
                   <div className='inside_content_left_in1'>
                       <div className='dateDepart'>
                           <img src={calendar} alt='calendrier'/>
@@ -180,8 +188,11 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
                   <div className='inside_content_left_in2'>
                       <div className='departArrivee'>
                           <div className='departArrivee1'>
-                              <span className='departArrivee1_ville'>{simplifiedData[0]?.codeStart}</span>
-                              <span className='departArrivee1_trans'>{simplifiedData[0]?.startCity}</span>
+                              <span className='departArrivee1_ville'>
+                                  {getCountryCode(simplifiedData[0]?.countryStart) && <span className={`fi fi-${getCountryCode(simplifiedData[0]?.countryStart)} ${selectedTransport === 'Bateau' ? 'flag-icon-bateau' : 'flag-icon-avion'}`}></span>}
+                                  {selectedTransport !== 'Bateau' && simplifiedData[0]?.codeStart}
+                              </span>
+                              <span className='departArrivee1_trans' style={selectedTransport === 'Bateau' ? {fontWeight: 900} : {}}>{selectedTransport === 'Bateau' ? simplifiedData[0]?.countryStart : simplifiedData[0]?.startCity}</span>
                           </div>
                           <div className='departArrivee2'>
                               <div className='departArrivee2_spin1'>
@@ -195,29 +206,32 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
                               <span className='departArrivee2_spin2'></span>
                           </div>
                           <div className='departArrivee1'>
-                              <span className='departArrivee1_ville'>{simplifiedData[0]?.codeEnd}</span>
-                              <span className='departArrivee1_trans'>{simplifiedData[0]?.endCity}</span>
+                              <span className='departArrivee1_ville'>
+                                  {getCountryCode(simplifiedData[0]?.countryEnd) && <span className={`fi fi-${getCountryCode(simplifiedData[0]?.countryEnd)} ${selectedTransport === 'Bateau' ? 'flag-icon-bateau' : 'flag-icon-avion'}`}></span>}
+                                  {selectedTransport !== 'Bateau' && simplifiedData[0]?.codeEnd}
+                              </span>
+                              <span className='departArrivee1_trans' style={selectedTransport === 'Bateau' ? {fontWeight: 900} : {}}>{selectedTransport === 'Bateau' ? simplifiedData[0]?.countryEnd : simplifiedData[0]?.endCity}</span>
                           </div>
                       </div>
                   </div>
                   <div className='inside_content_left_in4'>
                       <div className='inside_content_left_in4_compagnie'>
                           <img src={compagnie} alt='compagnie'/>
-                          <span>{simplifiedData[0]?.company}</span>
+                          <span>{selectedTransport === 'Bateau' && simplifiedData[0]?.transitaire ? simplifiedData[0]?.transitaire : simplifiedData[0]?.company}</span>
                       </div>
                       <div className='inside_content_left_in4_dateVu'>
-                          <div>
-                              <span>{t('annonce.published')}</span>
+                          <div className="dateVu-published">
+                              <span className="dateVu-label">{t('annonce.published')}</span>
                               <span>{t('annonce.timeAgo', { time: elapsedTime })}</span>
                           </div>
-                          <div>
+                          <div className="dateVu-point">
                               <FontAwesomeIcon icon={faCircle} className="point"/>
                           </div>
-                          <div>
-                              <span>1200 </span>
-                              <span>{t('annonce.views')}</span>
+                          <div className="dateVu-views">
+                              <span>{simplifiedData[0]?.views || 0} </span>
+                              <span className="dateVu-label">{t('annonce.views')}</span>
                           </div>
-                          <div>
+                          <div className="dateVu-eye">
                               <FontAwesomeIcon icon={faEye} className="eye"/>
                           </div>
                       </div>
@@ -226,10 +240,10 @@ function DepartImminent({ data, error, isLoaded, setGoogleCon,  googleCon}) {
           </div>
           <div className='inside_content_right'>
               {classNames.map((className, index) => (
-                <div key={index} className={`inside_content_right_in ${className}`}>
+                <div key={index} className={`inside_content_right_in ${className}`} onClick={() => simplifiedData[index+1]?._id && navigate(`/service/${selectedTransport === 'Avion' ? 'Kilos' : 'Conteneurs'}/${simplifiedData[index+1]._id}`)} style={{cursor: simplifiedData[index+1] ? 'pointer' : 'default'}}>
                   {simplifiedData[index+1] && (
                     <DepartImminentContent data={simplifiedData[index+1]} selectedTransport={selectedTransport} />
-                  ) 
+                  )
                   // : (
                   //   <p>Données non disponibles</p> // Optionnel : afficher un message par défaut si la donnée n'existe pas
                   // )

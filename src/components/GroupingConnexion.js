@@ -6,13 +6,11 @@ import '../styles/SectionConnexion.scss';
 import envelope from '../assets/envelope.svg';
 import cadena from '../assets/cadena.svg';
 import google from '../assets/iconGoogle.svg';
-import apple from '../assets/iconApple.svg';
-import facebook from '../assets/iconFacebook.svg';
 import useUserSession from './useUserSession';
 import { saveSession } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
-function GroupingConnexion({ handleClick, handleConnectWithGoole }) {
+function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPassword }) {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -161,16 +159,13 @@ function GroupingConnexion({ handleClick, handleConnectWithGoole }) {
           </Button>
         </Form>
       </div>
+      <div className='forgotPassword'>
+        <span onClick={handleForgotPassword}>{t('auth.forgotPassword')}</span>
+      </div>
       <p>{t('auth.orConnectWith')}</p>
       <div className='reseauSociaux'>
         <div className='reseauSociaux1' onClick={handleConnectWithGoole}>
           <img src={google} alt='google' />
-        </div>
-        <div className='reseauSociaux1'>
-          <img src={facebook} alt='facebook' />
-        </div>
-        <div className='reseauSociaux1'>
-          <img src={apple} alt='apple' />
         </div>
       </div>
       <div className='queryConnexion'>

@@ -1,43 +1,238 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import '../../styles/ShowAnnonce.scss';
 import iconRetour from '../../assets/iconRetour.svg';
 import useUserSession from '../useUserSession';
-import { firebaseSignOut } from '../firebaseConfig'; 
-import CardAnnonceContainer from '../CardAnnonceContainer';
-import { format } from 'date-fns';
-import aero1 from '../../assets/aero1.webp';
-import port1 from '../../assets/GSEZ-Port.webp';
+import { firebaseSignOut } from '../firebaseConfig';
 import tofProfil from '../../assets/profile.png';
 import { useTranslation } from 'react-i18next';
+import { getToken } from '../sessionManager';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from 'chart.js';
+import { Bar, Doughnut, Line } from 'react-chartjs-2';
 
-function ShowStatistique({setGoogleCon, googleCon, data, error, isLoaded }) {
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+);
+
+function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoaded }) {
     const { t } = useTranslation();
     const { user, loading, setUser } = useUserSession();
     const periodKeys = ['24h', '1month', '3months', '6months'];
     const periodLabels = { '24h': t('time.24h'), '1month': t('time.1month'), '3months': t('time.3months'), '6months': t('time.6months') };
-    const [selectedPeriod, setSelectedPeriod] = useState('1month');
+    const [selectedPeriod, setSelectedPeriod] = useState('6months');
+    const [conversationCount, setConversationCount] = useState(0);
 
     const handlePeriodChange = (key) => {
       setSelectedPeriod(key);
     };
     const navigate = useNavigate();
     const goBack = () => {
-      navigate(-1); // -1 revient à la page précédente
+      navigate(-1);
     };
     const handleSignOut = async () => {
       try {
-        await firebaseSignOut(); // Utilisation de la fonction firebaseSignOut pour déconnecter l'utilisateur
-        setGoogleCon(''); // Réinitialisation de l'état de connexion
+        await firebaseSignOut();
+        setGoogleCon('');
         localStorage.clear();
         setUser(null);
       } catch (error) {
         // Error silenced
       }
     };
+
+    // Fetch conversation count
     useEffect(() => {
-    }, [isLoaded])
-    
+      const token = getToken();
+      if (token) {
+        fetch(`${process.env.REACT_APP_API_URL}/api/message/getuserconversationcount`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+        })
+          .then(res => res.json())
+          .then(result => {
+            setConversationCount(result.count || 0);
+          })
+          .catch(() => {});
+      }
+    }, []);
+
+    // Filter data by period
+    const getDateThreshold = (period) => {
+      const now = new Date();
+      switch (period) {
+        case '24h': return new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        case '1month': return new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        case '3months': return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+        case '6months': return new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+        default: return new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+      }
+    };
+
+    const filteredContainers = useMemo(() => {
+      if (!dataUser?.containers) return [];
+      const threshold = getDateThreshold(selectedPeriod);
+      return dataUser.containers.filter(item => new Date(item.date) >= threshold);
+    }, [dataUser?.containers, selectedPeriod]);
+
+    const filteredKilos = useMemo(() => {
+      if (!dataUser?.kilos) return [];
+      const threshold = getDateThreshold(selectedPeriod);
+      return dataUser.kilos.filter(item => new Date(item.date) >= threshold);
+    }, [dataUser?.kilos, selectedPeriod]);
+
+    // Generate last 6 months labels
+    const monthsData = useMemo(() => {
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+          label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }),
+          month: d.getMonth(),
+          year: d.getFullYear(),
+        });
+      }
+      return months;
+    }, []);
+
+    // Count announcements per month
+    const containersByMonth = useMemo(() => {
+      return monthsData.map(m => {
+        return (dataUser?.containers || []).filter(item => {
+          const d = new Date(item.date);
+          return d.getMonth() === m.month && d.getFullYear() === m.year;
+        }).length;
+      });
+    }, [dataUser?.containers, monthsData]);
+
+    const kilosByMonth = useMemo(() => {
+      return monthsData.map(m => {
+        return (dataUser?.kilos || []).filter(item => {
+          const d = new Date(item.date);
+          return d.getMonth() === m.month && d.getFullYear() === m.year;
+        }).length;
+      });
+    }, [dataUser?.kilos, monthsData]);
+
+    // Bar Chart data
+    const barChartData = {
+      labels: monthsData.map(m => m.label),
+      datasets: [
+        {
+          label: t('show.containers'),
+          data: containersByMonth,
+          backgroundColor: 'rgba(3, 62, 140, 0.7)',
+          borderColor: '#033E8C',
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: t('show.kilosLabel'),
+          data: kilosByMonth,
+          backgroundColor: 'rgba(242, 140, 15, 0.7)',
+          borderColor: '#F28C0F',
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+      ],
+    };
+
+    const barChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 },
+        },
+      },
+    };
+
+    // Doughnut Chart data
+    const totalContainers = dataUser?.containers?.length || 0;
+    const totalKilos = dataUser?.kilos?.length || 0;
+
+    const doughnutData = {
+      labels: [t('show.containers'), t('show.kilosLabel')],
+      datasets: [
+        {
+          data: [totalContainers, totalKilos],
+          backgroundColor: ['#033E8C', '#F28C0F'],
+          borderColor: ['#ffffff', '#ffffff'],
+          borderWidth: 3,
+          hoverOffset: 8,
+        },
+      ],
+    };
+
+    const doughnutOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+      },
+    };
+
+    // Line Chart data
+    const lineChartData = {
+      labels: monthsData.map(m => m.label),
+      datasets: [
+        {
+          label: t('show.totalAds'),
+          data: monthsData.map((_, i) => containersByMonth[i] + kilosByMonth[i]),
+          borderColor: '#033E8C',
+          backgroundColor: 'rgba(3, 62, 140, 0.1)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#033E8C',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+        },
+      ],
+    };
+
+    const lineChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 },
+        },
+      },
+    };
+
     return (
         <div className='ShowAnnonce'>
             <div className='ShowAnnonce_left'>
@@ -182,21 +377,45 @@ function ShowStatistique({setGoogleCon, googleCon, data, error, isLoaded }) {
                     <div className='ShowAnnonce_right_inside_statistique'>
                         <div className='ShowAnnonce_right_inside_statistique_sharing'>
                             <span className='ShowAnnonce_right_inside_statistique_sharing_title'>{t('show.containersShared')}</span>
-                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>24</span>
+                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>{filteredContainers.length}</span>
                         </div>
                         <div className='ShowAnnonce_right_inside_statistique_sharing'>
                             <span className='ShowAnnonce_right_inside_statistique_sharing_title'>{t('show.kilosShared')}</span>
-                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>10</span>
+                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>{filteredKilos.length}</span>
                         </div>
                         <div className='ShowAnnonce_right_inside_statistique_sharing mt-5 conversation'>
                             <span className='ShowAnnonce_right_inside_statistique_sharing_title'>{t('show.conversations')}</span>
-                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>4</span>
+                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>{conversationCount}</span>
                         </div>
                         <div className='ShowAnnonce_right_inside_statistique_sharing mt-5 abonne'>
-                            <span className='ShowAnnonce_right_inside_statistique_sharing_title'>{t('show.subscribers')}</span>
-                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>1200</span>
+                            <span className='ShowAnnonce_right_inside_statistique_sharing_title'>{t('show.totalAds')}</span>
+                            <span className='ShowAnnonce_right_inside_statistique_sharing_number'>{filteredContainers.length + filteredKilos.length}</span>
                         </div>
+                    </div>
 
+                    <div className='statistique_charts'>
+                        <div className='statistique_chart_card statistique_chart_card_large'>
+                            <h3>{t('show.adsByMonth')}</h3>
+                            <div className='statistique_chart_wrapper'>
+                                <Bar data={barChartData} options={barChartOptions} />
+                            </div>
+                        </div>
+                        <div className='statistique_chart_card statistique_chart_card_small'>
+                            <h3>{t('show.adsDistribution')}</h3>
+                            <div className='statistique_chart_wrapper'>
+                                {(totalContainers > 0 || totalKilos > 0) ? (
+                                    <Doughnut data={doughnutData} options={doughnutOptions} />
+                                ) : (
+                                    <p style={{textAlign: 'center', color: '#6c7a8a', marginTop: '40px'}}>{t('show.noAds')}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className='statistique_chart_card statistique_chart_card_full'>
+                            <h3>{t('show.monthlyActivity')}</h3>
+                            <div className='statistique_chart_wrapper'>
+                                <Line data={lineChartData} options={lineChartOptions} />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

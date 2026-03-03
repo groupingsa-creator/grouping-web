@@ -1,7 +1,8 @@
 import React from 'react';
 import { useState, useEffect } from "react";
 import SectionConnexion from "./SectionConnexion";
-import SectionCarte from './SectionCarte';
+import SectionTracking from './SectionTracking';
+import Modal from 'react-bootstrap/Modal';
 import '../styles/Footer.scss';
 import useUserSession from './useUserSession';
 import { useTranslation } from 'react-i18next';
@@ -11,28 +12,25 @@ import { firebaseSignOut } from './firebaseConfig';
 function Footer({data, error}) {
     const { user, setUser } = useUserSession();
     const { t } = useTranslation();
-    //state permettant de stocker la valeur qui permet d'afficher ou non l'icon de connexion
     const [isCon, setIsCon]= useState(false);
-    
+
     useEffect(() => {
-      //console.log(user, isCon)
       if (isCon) {
         handleModalHide()
       }
-      setIsCon(!!user); // Met à jour isCon en fonction de l'état de user (true si user est défini, false sinon)
+      setIsCon(!!user);
     }, [user]);
-    //state permettant d'afficher le popup de connexion
     const [modalShow, setModalShow] = useState(false);
-    //state permettant d'afficher le popup de la carte
     const [modalShow2, setModalShow2] = useState(false);
-    //comportement lorsqu'on affiche/ferme le popup de connexion
+    const [showTerms, setShowTerms] = useState(false);
+    const [showLegal, setShowLegal] = useState(false);
+
     const handleModalShow = () => {
         setModalShow(true)
     };
     const handleModalHide = () => {
         setModalShow(false)
     };
-    //comportement lorsqu'on affiche/ferme le popup de la carte
     const handleModalShow2 = () => {
         setModalShow2(true)
     };
@@ -42,8 +40,8 @@ function Footer({data, error}) {
 
     const handleSignOut = async () => {
       try {
-        await firebaseSignOut(); // Utilisation de la fonction firebaseSignOut pour déconnecter l'utilisateur
-        localStorage.clear(); // on vide le localStorage
+        await firebaseSignOut();
+        localStorage.clear();
         setUser(null)
       } catch (error) {
         // Error silenced
@@ -69,26 +67,104 @@ function Footer({data, error}) {
                         <span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleModalShow2}>{t('footer.onMap')}</span>
                     </div>
                     <div className='Footer_inside1_c'>
-                        <span className='Footer_inside1_c_span'>{t('footer.terms')}</span>
-                        <span className='Footer_inside1_c_span'>{t('footer.legal')}</span>
-                        <span className='Footer_inside1_c_span'>{t('footer.faq')}</span>
+                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowTerms(true)}>{t('footer.terms')}</span>
+                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowLegal(true)}>{t('footer.legal')}</span>
                     </div>
 
                 </div>
                 <div className='Footer_inside2'>
                     <span>{t('footer.copyright')}</span>
                 </div>
-                
+
             </div>
         </div>
         {!isCon &&
             <SectionConnexion show={modalShow} onHide={handleModalHide}/>
         }
-        <SectionCarte
+        <SectionTracking
             show={modalShow2}
             onHide={handleModalHide2}
-            data={data} error={error}
         />
+
+        {/* Modal Conditions d'utilisation */}
+        <Modal show={showTerms} onHide={() => setShowTerms(false)} size="lg" centered scrollable className="FooterLegalModal">
+          <Modal.Header closeButton>
+            <Modal.Title>{t('footer.terms')}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body className="FooterLegalModal_body">
+            <p className="FooterLegalModal_updated">{t('legal.lastUpdated')}</p>
+
+            <h5>1. {t('legal.terms.acceptTitle')}</h5>
+            <p>{t('legal.terms.acceptText')}</p>
+
+            <h5>2. {t('legal.terms.descriptionTitle')}</h5>
+            <p>{t('legal.terms.descriptionText')}</p>
+
+            <h5>3. {t('legal.terms.accountTitle')}</h5>
+            <p>{t('legal.terms.accountText')}</p>
+
+            <h5>4. {t('legal.terms.adsTitle')}</h5>
+            <p>{t('legal.terms.adsText')}</p>
+
+            <h5>5. {t('legal.terms.responsibilityTitle')}</h5>
+            <p>{t('legal.terms.responsibilityText')}</p>
+
+            <h5>6. {t('legal.terms.messagingTitle')}</h5>
+            <p>{t('legal.terms.messagingText')}</p>
+
+            <h5>7. {t('legal.terms.ipTitle')}</h5>
+            <p>{t('legal.terms.ipText')}</p>
+
+            <h5>8. {t('legal.terms.liabilityTitle')}</h5>
+            <p>{t('legal.terms.liabilityText')}</p>
+
+            <h5>9. {t('legal.terms.terminationTitle')}</h5>
+            <p>{t('legal.terms.terminationText')}</p>
+
+            <h5>10. {t('legal.terms.modificationTitle')}</h5>
+            <p>{t('legal.terms.modificationText')}</p>
+
+            <h5>11. {t('legal.terms.lawTitle')}</h5>
+            <p>{t('legal.terms.lawText')}</p>
+
+            <h5>12. {t('legal.terms.contactTitle')}</h5>
+            <p>{t('legal.terms.contactText')}</p>
+          </Modal.Body>
+        </Modal>
+
+        {/* Modal Mentions légales */}
+        <Modal show={showLegal} onHide={() => setShowLegal(false)} size="lg" centered scrollable className="FooterLegalModal">
+          <Modal.Header closeButton>
+            <Modal.Title>{t('footer.legal')}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body className="FooterLegalModal_body">
+            <p className="FooterLegalModal_updated">{t('legal.lastUpdated')}</p>
+
+            <h5>1. {t('legal.notice.editorTitle')}</h5>
+            <p>{t('legal.notice.editorText')}</p>
+
+            <h5>2. {t('legal.notice.hostingTitle')}</h5>
+            <p>{t('legal.notice.hostingText')}</p>
+
+            <h5>3. {t('legal.notice.dataTitle')}</h5>
+            <p>{t('legal.notice.dataText')}</p>
+
+            <h5>4. {t('legal.notice.cookiesTitle')}</h5>
+            <p>{t('legal.notice.cookiesText')}</p>
+
+            <h5>5. {t('legal.notice.ipTitle')}</h5>
+            <p>{t('legal.notice.ipText')}</p>
+
+            <h5>6. {t('legal.notice.liabilityTitle')}</h5>
+            <p>{t('legal.notice.liabilityText')}</p>
+
+            <h5>7. {t('legal.notice.linksTitle')}</h5>
+            <p>{t('legal.notice.linksText')}</p>
+
+            <h5>8. {t('legal.notice.contactTitle')}</h5>
+            <p>{t('legal.notice.contactText')}</p>
+          </Modal.Body>
+        </Modal>
     </>
   )
 }

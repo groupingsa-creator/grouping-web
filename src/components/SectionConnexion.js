@@ -5,6 +5,7 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import GroupingInscription from './GroupingInscription';
 import GroupingConnexion from './GroupingConnexion';
 import GroupingAuth from './GroupnigAuth';
+import GroupingForgotPassword from './GroupingForgotPassword';
 import { auth, provider } from './firebaseConfig';
 import { signInWithPopup } from 'firebase/auth';
 import useUserSession from './useUserSession';
@@ -15,6 +16,7 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
   const [isConnexionVisible, setIsConnexionVisible] = useState(true); // État pour afficher la connexion
   const [isInscriptionVisible, setIsInscriptionVisible] = useState(false); // État pour afficher l'inscription
   const [isAuthVisible, setIsAuthVisible] = useState(false); // État pour afficher l'authentification
+  const [isForgotPasswordVisible, setIsForgotPasswordVisible] = useState(false); // État pour afficher le mot de passe oublié
 
   const { setUser } = useUserSession();
   const { t } = useTranslation();
@@ -65,6 +67,19 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
     setIsAuthVisible(true);
     setIsConnexionVisible(false);
     setIsInscriptionVisible(false);
+    setIsForgotPasswordVisible(false);
+  };
+
+  const handleForgotPasswordClick = () => {
+    setIsForgotPasswordVisible(true);
+    setIsConnexionVisible(false);
+    setIsInscriptionVisible(false);
+    setIsAuthVisible(false);
+  };
+
+  const handleBackToConnexion = () => {
+    setIsConnexionVisible(true);
+    setIsForgotPasswordVisible(false);
   };
 
   return (
@@ -86,6 +101,11 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
                 </span>
               </>
             )}
+            {isForgotPasswordVisible && (
+              <>
+                <span>{t('auth.forgotPasswordTitle')}</span>
+              </>
+            )}
             {isAuthVisible && <span>{t('auth.authentication')}</span>}
           </div>
           <FontAwesomeIcon icon={faXmark} onClick={onHide} />
@@ -96,8 +116,9 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
           <GroupingAuth />
         ) : (
           <>
-            {isConnexionVisible && <GroupingConnexion handleClick={handleConnexionClick} handleConnectWithGoole={handleConnectWithGoole} />}
+            {isConnexionVisible && <GroupingConnexion handleClick={handleConnexionClick} handleConnectWithGoole={handleConnectWithGoole} handleForgotPassword={handleForgotPasswordClick} />}
             {isInscriptionVisible && <GroupingInscription handleAuth={handleAuthClick} handleClick={handleInscriptionClick} handleConnectWithGoole={handleConnectWithGoole} />}
+            {isForgotPasswordVisible && <GroupingForgotPassword handleClick={handleBackToConnexion} />}
           </>
         )}
       </Modal.Body>
