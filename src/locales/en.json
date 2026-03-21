@@ -58,8 +58,9 @@
     "invalidEmailAddress": "Invalid Email Address",
     "passwordRequired": "Password is required",
     "passwordEmpty": "Password must not be empty",
-    "authFailed": "Authentication failed. Please try again.",
+    "authFailed": "Google sign-in failed. Please try again.",
     "connectionError": "Connection error. Please try again.",
+    "networkError": "Unable to connect to the server. Check your internet connection and try again.",
     "congratsConnected": "Congratulations, you are now connected to Grouping!",
     "forgotPassword": "Forgot password?",
     "forgotPasswordTitle": "Forgot password",
@@ -184,7 +185,7 @@
     "selectSize": "Make a choice",
     "size20": "20 feet",
     "size40": "40 feet",
-    "size40h": "40 feet",
+    "size40h": "35 feet",
     "size45": "45 feet",
     "insertDraft": "Please insert your draft",
     "moreInformation": "More information?",
@@ -204,6 +205,8 @@
     "shareDetailsImportant": "Share more important details about your ad",
     "containerDeparture": "Container departure",
     "containerArrival": "Container arrival",
+    "kiloDeparture": "Kilos departure",
+    "kiloArrival": "Kilos arrival",
     "dragDropHere": "Drag & drop your file here",
     "orClickToSelect": "or click to select",
     "maxFileSize": "Maximum size: {{size}} MB",
@@ -248,6 +251,8 @@
     "confirmation": "Confirmation",
     "congratulations": "Congratulations",
     "processingMessage": "Your ad is being processed, you will receive a notification within 48 hours",
+    "processingMessageKilo": "Your ad has been successfully added",
+    "processingMessageContainer": "Your ad is being processed, you will receive a notification shortly",
     "backHome": "Back to home",
     "submitAnother": "Post another ad"
   },
@@ -357,7 +362,9 @@
     "recordAudio": "Record an audio",
     "dictateMessage": "Dictate the message",
     "listening": "Listening...",
-    "dictateEmptyError": "You must dictate at least one word for the message to be sent"
+    "dictateEmptyError": "You must dictate at least one word for the message to be sent",
+    "warningTitle": "Grouping advice:",
+    "warningText": "Check the compliance of the goods and the validity of transport documents (BL, Airline ticket, etc.) before any financial transaction."
   },
   "download": {
     "alwaysConnected": "Stay connected at all times!",
@@ -408,8 +415,18 @@
   },
   "chatbot": {
     "title": "Grouping Assistant",
-    "welcome": "Hello! I'm the Grouping assistant. How can I help you?",
-    "placeholder": "Write your message..."
+    "welcome": "Hello! I'm the Grouping assistant. I know the platform inside and out and I'm here to guide you. How can I help?",
+    "placeholder": "Ask me a question...",
+    "online": "Online",
+    "offline": "Offline",
+    "connectionError": "The connection with the assistant is temporarily interrupted. Please try again in a moment.",
+    "timeout": "The assistant is taking too long to respond. Please rephrase your question or try again later.",
+    "disconnected": "Connection lost",
+    "retry": "Reconnect",
+    "suggestion1": "How do I post an ad?",
+    "suggestion2": "How do I search for space?",
+    "suggestion3": "How do I contact an advertiser?",
+    "suggestion4": "How does Grouping work?"
   },
   "about": {
     "title": "About Us",

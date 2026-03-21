@@ -1,52 +1,63 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Modal from 'react-bootstrap/Modal';
+import 'leaflet/dist/leaflet.css';
 import '../styles/SectionCarte.scss';
-import { GoogleMap, useJsApiLoader, MarkerF } from '@react-google-maps/api';
+import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import marqueur_conteneur from '../assets/marqueur_conteneur.svg';
 import marqueur_kilo from '../assets/marqueur_kilo.svg';
 
-const containerStyle = { width: '100%', height: '500px' };
+// Icônes personnalisées pour les marqueurs
+const kiloIcon = new L.Icon({
+  iconUrl: marqueur_kilo,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
 
-function SectionCarte(props) {
-  const [map, setMap] = useState(null);
+const conteneurIcon = new L.Icon({
+  iconUrl: marqueur_conteneur,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
 
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY
-  });
+// Composant pour adapter les bornes de la carte aux marqueurs (une seule fois par changement de données)
+function FitBounds({ data }) {
+  const map = useMap();
+  const lastKeyRef = useRef(null);
 
   useEffect(() => {
-    if (isLoaded && map && props?.data) {
-      const bounds = new window.google.maps.LatLngBounds();
+    if (!data) return;
 
-      // Ajouter les coordonnées des kilos et containers dans les bornes
-      props?.data?.kilos?.forEach((kilo) => {
-        if (kilo.coords?.latitude && kilo.coords?.longitude) {
-          bounds.extend({ lat: Number(kilo.coords.latitude), lng: Number(kilo.coords.longitude) });
-        }
-      });
+    const positions = [];
 
-      props?.data?.containers?.forEach((container) => {
-        if (container.coords?.latitude && container.coords?.longitude) {
-          bounds.extend({ lat: Number(container.coords.latitude), lng: Number(container.coords.longitude) });
-        }
-      });
-
-      // Si des marqueurs existent, adapter la carte aux bornes
-      if (!bounds.isEmpty()) {
-        map.fitBounds(bounds);
+    data?.kilos?.forEach((kilo) => {
+      if (kilo.coords?.latitude && kilo.coords?.longitude) {
+        positions.push([Number(kilo.coords.latitude), Number(kilo.coords.longitude)]);
       }
+    });
+
+    data?.containers?.forEach((container) => {
+      if (container.coords?.latitude && container.coords?.longitude) {
+        positions.push([Number(container.coords.latitude), Number(container.coords.longitude)]);
+      }
+    });
+
+    const key = positions.map(p => p.join(',')).join(';');
+    if (key === lastKeyRef.current) return;
+    lastKeyRef.current = key;
+
+    if (positions.length > 0) {
+      const bounds = L.latLngBounds(positions);
+      map.fitBounds(bounds, { padding: [30, 30] });
     }
-  }, [props.data, isLoaded, map]); // Recalculer chaque fois que les données, isLoaded ou la carte changent
+  }, [data, map]);
 
-  const onLoad = (mapInstance) => {
-    setMap(mapInstance);
-  };
+  return null;
+}
 
-  const onUnmount = () => {
-    setMap(null);
-  };
-
-  return isLoaded && (
+function SectionCarte(props) {
+  return (
     <Modal
       {...props}
       size="lg"
@@ -55,26 +66,37 @@ function SectionCarte(props) {
     >
       <Modal.Body>
         <div id="map" style={{ width: '100%', height: '500px' }}>
-          <GoogleMap
-            mapContainerStyle={containerStyle}
-            onLoad={onLoad}
-            onUnmount={onUnmount}
+          <MapContainer
+            center={[0, 0]}
+            zoom={2}
+            minZoom={2}
+            maxZoom={19}
+            scrollWheelZoom={true}
+            zoomControl={true}
+            style={{ width: '100%', height: '500px' }}
           >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              minZoom={2}
+              maxZoom={19}
+            />
+            <FitBounds data={props?.data} />
             {props?.data?.kilos?.map((item, index) => (
-              <MarkerF
-                key={index}
-                position={{ lat: Number(item.coords?.latitude), lng: Number(item.coords?.longitude) }}
-                icon={marqueur_kilo}
+              <Marker
+                key={`kilo-${index}`}
+                position={[Number(item.coords?.latitude), Number(item.coords?.longitude)]}
+                icon={kiloIcon}
               />
             ))}
             {props?.data?.containers?.map((item, index) => (
-              <MarkerF
-                key={index}
-                position={{ lat: Number(item.coords?.latitude), lng: Number(item.coords?.longitude) }}
-                icon={marqueur_conteneur}
+              <Marker
+                key={`container-${index}`}
+                position={[Number(item.coords?.latitude), Number(item.coords?.longitude)]}
+                icon={conteneurIcon}
               />
             ))}
-          </GoogleMap>
+          </MapContainer>
         </div>
       </Modal.Body>
     </Modal>

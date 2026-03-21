@@ -880,3 +880,64 @@ svg.dictating{
       opacity: 1;
     }
 }
+
+.Chat_right_content_warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 16px;
+    margin: 8px 16px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #92400e;
+    &_text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        strong {
+            font-weight: 700;
+            color: #b45309;
+            font-size: 13px;
+        }
+    }
+    &_close {
+        background: none;
+        border: none;
+        color: #92400e;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+        flex-shrink: 0;
+        &:hover {
+            opacity: 1;
+        }
+    }
+}
+
+.Chat_right_content_notif_message {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    strong {
+        font-weight: 700;
+        color: #033E8C;
+        font-size: 14px;
+    }
+    span {
+        font-size: 13.5px;
+        line-height: 1.5;
+    }
+}
+
+.Chat_left_notification_inside_item--active {
+    background: #d9e8f5 !important;
+}

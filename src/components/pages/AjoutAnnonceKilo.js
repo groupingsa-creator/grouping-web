@@ -108,7 +108,7 @@ const AjoutAnnonceKilo = () => {
 
     useEffect(() => {
         if (redirectTo) {
-            navigate(redirectTo);
+            navigate(redirectTo, { state: { type: 'kilo' } });
         }
     }, [redirectTo, navigate]);
 
@@ -363,7 +363,7 @@ const AjoutAnnonceKilo = () => {
 
     useEffect(() => {
         if (redirectTo) {
-            navigate(redirectTo);
+            navigate(redirectTo, { state: { type: 'kilo' } });
         }
     }, [redirectTo, navigate]);
 

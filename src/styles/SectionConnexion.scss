@@ -38,13 +38,61 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
     flex-direction: column;
     align-items: center;
     &Errors{
-        color: red;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 413px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-left: 4px solid #ef4444;
+        border-radius: 8px;
+        color: #991b1b;
+        font-size: 13px;
+        line-height: 1.4;
+        animation: slideDown 0.3s ease;
+        span {
+            flex: 1;
+        }
+        button {
+            background: none;
+            border: none;
+            color: #991b1b;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            &:hover {
+                opacity: 1;
+            }
+        }
+        @include respond-to(xs) {
+            width: 100%;
+        }
+        @include respond-to(sm) {
+            width: 100%;
+        }
     }
     @include respond-to(xs) {
         width: 100%;
     }
     @include respond-to(sm) {
         width: 100%;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 

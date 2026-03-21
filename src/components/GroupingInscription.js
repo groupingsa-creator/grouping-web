@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
@@ -12,7 +12,7 @@ import useUserSession from './useUserSession';
 import { saveSession } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
-function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }) {
+function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, googleError, setGoogleError }) {
   const [formData, setFormData] = useState({
     countryCity: '',
     name: '',
@@ -26,6 +26,20 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (showError) {
+      const timer = setTimeout(() => setShowError(''), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showError]);
+
+  useEffect(() => {
+    if (googleError) {
+      const timer = setTimeout(() => setGoogleError(''), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [googleError, setGoogleError]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -168,7 +182,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
           }
         }
       } catch (error) {
-        // Erreur réseau silencieuse
+        setShowError(t('auth.networkError'));
       } finally {
         setIsSubmitting(false);
       }
@@ -177,11 +191,12 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole }
 
   return (
     <div className='GroupingConnexion'>
-      {showError !== '' &&
+      {(showError || googleError) && (
         <div className='GroupingConnexionErrors'>
-          {showError}
+          <span>{showError || googleError}</span>
+          <button type='button' onClick={() => { setShowError(''); if (setGoogleError) setGoogleError(''); }}>✕</button>
         </div>
-      }
+      )}
       <div>
         <Form className='modal-body-form modal-body-form-inscrip' onSubmit={handleSubmit}>
           <Form.Group className="mb-2" controlId="countryCity">

@@ -1,34 +1,24 @@
 import { useContext, useEffect } from 'react';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { UserContext } from './userContext';
 import { getToken, getSessionData, clearSession } from './sessionManager';
 
-const PROTECTED_ROUTES = ['/ajoutAnnonce', '/showAnnonce', '/showStatistique', '/showPayment', '/showGoChat', '/chat'];
+const PROTECTED_ROUTES = ['/ajoutAnnonce', '/showAnnonce', '/showStatistique', '/showPayment', '/showGoChat', '/chat', '/profil'];
 
 function useUserSession() {
   const { user, setUser, loading, setLoading, nbnotif, setNbnotif } = useContext(UserContext);
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Restaurer la session locale une seule fois au montage
   useEffect(() => {
-    const auth = getAuth();
-    const unsubscribe = onAuthStateChanged(auth, (authUser) => {
-      if (authUser) {
-        // Utilisateur Firebase connecté
-      } else {
-        // Pas de session Firebase, vérifier le token local
-        const sessionData = getSessionData();
-        if (sessionData) {
-          setUser(sessionData);
-        } else {
-          setUser(null);
-        }
+    if (!user) {
+      const sessionData = getSessionData();
+      if (sessionData) {
+        setUser(sessionData);
       }
-    });
-
-    return () => unsubscribe();
-  }, [setUser]);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Redirige si le token est invalide/expiré sur les routes protégées
   useEffect(() => {

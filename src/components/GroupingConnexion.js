@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
@@ -10,7 +10,7 @@ import useUserSession from './useUserSession';
 import { saveSession } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
-function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPassword }) {
+function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPassword, onLoginSuccess, googleError, setGoogleError }) {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -21,6 +21,21 @@ function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPa
   const [showError, setShowError] = useState('');
   const { setUser } = useUserSession();
   const { t } = useTranslation();
+
+  // Auto-dismiss des erreurs après 5s
+  useEffect(() => {
+    if (showError) {
+      const timer = setTimeout(() => setShowError(''), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showError]);
+
+  useEffect(() => {
+    if (googleError) {
+      const timer = setTimeout(() => setGoogleError(''), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [googleError, setGoogleError]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -95,6 +110,7 @@ function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPa
             setShowError('');
             saveSession({ uid: result.user._id, email: result.user.email, name: result.user.name, token: result.token, state: 1 });
             setUser({ uid: result.user._id, email: result.user.email, name: result.user.name, token: result.token, state: 1 });
+            if (onLoginSuccess) onLoginSuccess();
           } else {
             setShowError(result.message);
             setFormData({
@@ -104,7 +120,7 @@ function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPa
           }
         }
       } catch (error) {
-        // Erreur réseau silencieuse
+        setShowError(t('auth.networkError'));
       } finally {
         setIsSubmitting(false);
       }
@@ -113,11 +129,12 @@ function GroupingConnexion({ handleClick, handleConnectWithGoole, handleForgotPa
 
   return (
     <div className='GroupingConnexion'>
-      {showError !== '' &&
+      {(showError || googleError) && (
         <div className='GroupingConnexionErrors'>
-          {showError}
+          <span>{showError || googleError}</span>
+          <button type='button' onClick={() => { setShowError(''); if (setGoogleError) setGoogleError(''); }}>✕</button>
         </div>
-      }
+      )}
       <h4>
         <span>{t('auth.enterCredentials')}</span>
         <span>{t('auth.ofConnection')}</span>

@@ -58,8 +58,9 @@
     "invalidEmailAddress": "Adresse Mail invalide",
     "passwordRequired": "Mot de passe est requis",
     "passwordEmpty": "Le mot de passe ne doit pas être vide",
-    "authFailed": "Échec de l'authentification. Veuillez réessayer.",
+    "authFailed": "La connexion avec Google a échoué. Veuillez réessayer.",
     "connectionError": "Erreur lors de la connexion. Veuillez réessayer.",
+    "networkError": "Impossible de se connecter au serveur. Vérifiez votre connexion internet et réessayez.",
     "congratsConnected": "Félicitations, vous êtes connecté à Grouping !",
     "forgotPassword": "Mot de passe oublié ?",
     "forgotPasswordTitle": "Mot de passe oublié",
@@ -184,7 +185,7 @@
     "selectSize": "Faites un choix",
     "size20": "20 pieds",
     "size40": "40 pieds",
-    "size40h": "40 pieds",
+    "size40h": "35 pieds",
     "size45": "45 pieds",
     "insertDraft": "Veuillez insérer votre draft",
     "moreInformation": "Plus d'informations ?",
@@ -204,6 +205,8 @@
     "shareDetailsImportant": "Partagez plus de détails importants sur votre annonce",
     "containerDeparture": "Départ du conteneur",
     "containerArrival": "Arrivée du conteneur",
+    "kiloDeparture": "Départ des kilos",
+    "kiloArrival": "Arrivée des kilos",
     "dragDropHere": "Glissez-déposez votre fichier ici",
     "orClickToSelect": "ou cliquez pour sélectionner",
     "maxFileSize": "Taille maximale : {{size}} Mo",
@@ -248,6 +251,8 @@
     "confirmation": "Confirmation",
     "congratulations": "Félicitation",
     "processingMessage": "Votre annonce est en cours de traitement, vous recevrez une notification sous 48H",
+    "processingMessageKilo": "Votre annonce a été ajoutée avec succès",
+    "processingMessageContainer": "Votre annonce est en cours de traitement, vous recevrez une notification sous peu",
     "backHome": "Retour à l'accueil",
     "submitAnother": "Déposer une autre annonce"
   },
@@ -357,7 +362,9 @@
     "recordAudio": "Enregistrer un audio",
     "dictateMessage": "Dicter le message",
     "listening": "Écoute en cours...",
-    "dictateEmptyError": "Vous devez dicter au moins un mot pour que le message soit envoyé"
+    "dictateEmptyError": "Vous devez dicter au moins un mot pour que le message soit envoyé",
+    "warningTitle": "Le conseil Grouping :",
+    "warningText": "Vérifiez la conformité de la marchandise et la validité des documents de transport (BL, Billet d'avion etc…) avant toute transaction financière."
   },
   "download": {
     "alwaysConnected": "Soyez connectés à tout moment !",
@@ -407,9 +414,19 @@
     "internetError": "connectez-vous à internet et raffraichissez la page s'il vous plait."
   },
   "chatbot": {
-    "title": "Assistant Grouping",
-    "welcome": "Bonjour ! Je suis l'assistant Grouping. Comment puis-je vous aider ?",
-    "placeholder": "Écrivez votre message..."
+    "title": "Grouping Assistant",
+    "welcome": "Bonjour ! Je suis l'assistant Grouping. Je connais parfaitement la plateforme et je suis là pour vous guider. Comment puis-je vous aider ?",
+    "placeholder": "Posez-moi une question...",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "connectionError": "La connexion avec l'assistant est momentanément interrompue. Veuillez réessayer dans quelques instants.",
+    "timeout": "L'assistant met du temps à répondre. Veuillez reformuler votre question ou réessayer plus tard.",
+    "disconnected": "Connexion perdue",
+    "retry": "Reconnecter",
+    "suggestion1": "Comment publier une annonce ?",
+    "suggestion2": "Comment rechercher de l'espace ?",
+    "suggestion3": "Comment contacter un annonceur ?",
+    "suggestion4": "Comment fonctionne Grouping ?"
   },
   "about": {
     "title": "À propos de nous",

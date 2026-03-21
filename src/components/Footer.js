@@ -40,9 +40,9 @@ function Footer({data, error}) {
 
     const handleSignOut = async () => {
       try {
-        await firebaseSignOut();
         localStorage.clear();
-        setUser(null)
+        setUser(null);
+        await firebaseSignOut();
       } catch (error) {
         // Error silenced
       }

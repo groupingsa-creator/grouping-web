@@ -64,9 +64,15 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
     
   useEffect(() => {
     if (isClicked && user) {
-      if (!wasConnectedBefore && !sessionStorage.getItem('goChat_shown')) {
-        sessionStorage.setItem('goChat_shown', '1');
-        navigate('/showGoChat');
+      if (!wasConnectedBefore) {
+        // User just logged in from this page - suppress congrats notification, show showGoChat
+        sessionStorage.setItem('suppress_congrats', '1');
+        navigate('/showGoChat', {
+          state: {
+            dataAllAnnounces,
+            returnUrl: `/service/${content}/${id}`
+          }
+        });
       } else {
         navigate('/chat', { state: { dataAllAnnounces } });
       }
@@ -398,7 +404,6 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                             </div>
                             <div className='ShowPartage_inside_content_in_right1_id_civilite'>
                               <h4><strong>{dataAllAnnounces.user?.name}</strong></h4>
-                              <span className='mail'>{dataAllAnnounces.user?.email}</span>
                               <span className='nbPartage'>{content === 'Kilos' ?  dataAllAnnounces.sum+' '+t('showPartage.sharedBaggage') : dataAllAnnounces.sum+' '+t('showPartage.sharedContainers')} </span>
                             </div>
                         </div>

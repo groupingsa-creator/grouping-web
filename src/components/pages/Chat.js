@@ -57,6 +57,8 @@ function Chat() {
   const [showMicModal, setShowMicModal] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
   const [dictateError, setDictateError] = useState(null);
+  const [showWarning, setShowWarning] = useState(true);
+  const [selectedNotif, setSelectedNotif] = useState(null);
   const mediaRecorderRef = useRef(null);
   const recognitionRef = useRef(null);
   const commandFiredRef = useRef(false);
@@ -826,6 +828,7 @@ function Chat() {
         
       
     }
+    setSelectedNotif(null)
     setOpenChat(true)
     setMessages(messages)
     setCurrentUserReceiver(user1)
@@ -900,7 +903,7 @@ function Chat() {
             {notifsLoaded ? (
               notifs.length > 0 ? (
                 notifs.map((notif) => (
-                  <div key={notif._id} className='Chat_left_notification_inside_item'>
+                  <div key={notif._id} className={`Chat_left_notification_inside_item${selectedNotif?._id === notif._id ? ' Chat_left_notification_inside_item--active' : ''}`} onClick={() => { setSelectedNotif(notif); setOpenChat(false); setOpenChatClicked(false); setMobileChatOpen(true); }} style={{ cursor: 'pointer' }}>
                     <div className='Chat_left_notification_inside_item_photo'>
                       <img src={grouping_admin} alt='icon de grouping'/>
                     </div>
@@ -909,7 +912,7 @@ function Chat() {
                       <p>{notif.body}</p>
                     </div>
                     <div className='Chat_left_notification_inside_item_close'>
-                      <img src={close_red} alt='supprimer notification' onClick={() => deleteNotif(notif._id)} style={{ cursor: 'pointer' }}/>
+                      <img src={close_red} alt='supprimer notification' onClick={(e) => { e.stopPropagation(); deleteNotif(notif._id); if (selectedNotif?._id === notif._id) setSelectedNotif(null); }} style={{ cursor: 'pointer' }}/>
                       <span>{timeElapsed(notif.date)}</span>
                     </div>
                   </div>
@@ -1002,7 +1005,6 @@ function Chat() {
             />
             <div className='Chat_right_top_name'>
               <h2>{(dataAllAnnounces && !openChatClicked) ? dataAllAnnounces?.user.name  : currentUserReceiver?.name}</h2>
-              <h3>{(dataAllAnnounces && !openChatClicked) ? dataAllAnnounces?.user.email : currentUserReceiver?.email}</h3>
               {currentUserReceiver && onlineUsers.includes(currentUserReceiver._id) && (
                 <span className='online-status-text'>{t('chat.online')}</span>
               )}
@@ -1011,7 +1013,16 @@ function Chat() {
           </div>
           <div className='Chat_right_content'>
             <div className='Chat_right_content_inside'>
-              {                
+              {showWarning && dataAllAnnounces && !openChatClicked && user?.uid !== dataAllAnnounces?.user._id && (
+                <div className='Chat_right_content_warning'>
+                  <div className='Chat_right_content_warning_text'>
+                    <strong>{t('chat.warningTitle')}</strong>
+                    <span>{t('chat.warningText')}</span>
+                  </div>
+                  <button className='Chat_right_content_warning_close' onClick={() => setShowWarning(false)}>✕</button>
+                </div>
+              )}
+              {
                 (user?.uid!=dataAllAnnounces?.user._id || openChatClicked) ?
                   (formattedMessages && formattedMessages.sort((a, b) => new Date(b.date) - new Date(a.date)).map((msg, index) => 
                   {
@@ -1098,9 +1109,41 @@ function Chat() {
           )}
         </div>
         :
+        selectedNotif ? (
+        <div className={`Chat_right ${mobileChatOpen ? 'Chat_right--mobile-open' : ''}`}>
+          <div className='Chat_right_top'>
+            <button className='chat-mobile-back' onClick={() => { setSelectedNotif(null); setMobileChatOpen(false); }}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <img src={grouping_admin} alt='Grouping' className='chat_right_top_img'/>
+            <div className='Chat_right_top_name'>
+              <h2>{t('chat.administrator')}</h2>
+              <h3>{selectedNotif.title}</h3>
+            </div>
+          </div>
+          <div className='Chat_right_content'>
+            <div className='Chat_right_content_inside'>
+              <div className='Chat_right_content_inside_item Chat_right_content_inside_item_receive'>
+                <div className='Chat_right_content_inside_item_receive_chat'>
+                  <div className='Chat_right_content_inside_item_message Chat_right_content_notif_message'>
+                    <strong>{selectedNotif.title}</strong>
+                    <span>{selectedNotif.body}</span>
+                  </div>
+                  <div className='Chat_right_content_inside_item_date'>
+                    <span>{timeElapsed(selectedNotif.date)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ) : (
         <div className='Chat_right_in'>
           <div>{t('chat.clickConversation')}</div>
         </div>
+        )
       }
       {showMicModal && (
         <div className="mic-modal-overlay" onClick={() => setShowMicModal(false)}>

@@ -20,6 +20,7 @@ import logoOmbre from '../assets/logoOmbre.svg'
 import { firebaseSignOut } from './firebaseConfig';
 import { clearSession, getSessionData, getToken } from './sessionManager';
 import io from 'socket.io-client';
+import { registerWebPush, onForegroundMessage } from './webPushManager';
 
 function Navigation({ data, error, setGoogleCon, googleCon}) {
 
@@ -57,8 +58,12 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
     }
     // Afficher le modal de félicitations quand l'utilisateur vient de se connecter
     if (!prevUser.current && user) {
-      setShowCongrats(true);
-      setTimeout(() => setShowCongrats(false), 3000);
+      if (sessionStorage.getItem('suppress_congrats')) {
+        sessionStorage.removeItem('suppress_congrats');
+      } else {
+        setShowCongrats(true);
+        setTimeout(() => setShowCongrats(false), 3000);
+      }
     }
     prevUser.current = user;
     handleCon(); // Met à jour isCon en fonction de l'état de user (true si user est défini, false sinon)
@@ -121,6 +126,37 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
       }
     };
   }, [user]);
+
+  // Enregistrement Web Push (FCM) quand l'utilisateur se connecte
+  const webPushRegistered = useRef(false);
+  useEffect(() => {
+    const token = getToken();
+    if (!token || !user) {
+      webPushRegistered.current = false;
+      return;
+    }
+    if (webPushRegistered.current) return;
+    webPushRegistered.current = true;
+    registerWebPush(token);
+  }, [user]);
+
+  // Notifications FCM en premier plan (quand l'onglet est actif)
+  useEffect(() => {
+    const unsubscribe = onForegroundMessage((payload) => {
+      const { title, body } = payload.notification || {};
+      if (title) {
+        setNbnotif(prev => prev + 1);
+        setShowNotif(true);
+        playNotifSound.current();
+
+        // Afficher une notification navigateur si la page n'est pas au premier plan
+        if (document.hidden && Notification.permission === 'granted') {
+          new Notification(title, { body, icon: '/logo192.png' });
+        }
+      }
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (!loading && user && (location.pathname === '/ajoutAnnonce'  || location.pathname === '/ajoutAnnonce/container'  || location.pathname === '/ajoutAnnonce/kilo' || location.pathname === '/ajoutAnnonce/success'  || location.pathname === '/showAnnonce'  || location.pathname === '/showStatistique'  || location.pathname === '/showPayment'  || location.pathname === '/showGoChat'  || location.pathname === '/chat'  || location.pathname === '/profil')) {
@@ -222,10 +258,10 @@ function Navigation({ data, error, setGoogleCon, googleCon}) {
 
   const handleSignOut = async () => {
     try {
-      await firebaseSignOut();
-      setGoogleCon('');
       clearSession();
       setUser(null);
+      setGoogleCon('');
+      await firebaseSignOut();
       navigate('/');
     } catch (error) {
       // Erreur silencieuse

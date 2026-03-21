@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import '../styles/AjoutAnnonce.scss';
 import container from "../assets/container.svg";
+import plane from "../assets/plane.svg";
 import SelectDepart from "./SelectDepart2";
 import { useTranslation } from 'react-i18next';
 
@@ -116,8 +117,8 @@ function SectionRecherche1(props) {
                 <div className="AjoutAnnonce_inside_left_form1">
                     <div className="AjoutAnnonce_inside_left_form_label">
                         <span className="span1 spanDepart">
-                          <img src={container} alt="icone de conteneur" />
-                          <span> {t('form.containerArrival')}</span>
+                          <img src={isConteneur ? container : plane} alt={isConteneur ? "icone de conteneur" : "icone de kilo"} />
+                          <span> {isConteneur ? t('form.containerArrival') : t('form.kiloArrival')}</span>
                         </span>
                     </div>
                     <div className="AjoutAnnonce_inside_left_form_item">

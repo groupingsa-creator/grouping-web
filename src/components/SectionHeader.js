@@ -14,10 +14,15 @@ import { useTranslation } from 'react-i18next';
 import Modal from 'react-bootstrap/Modal';
 import logoGrouping from "../assets/logoGrouping.png";
 import { getToken } from './sessionManager';
+import useUserSession from './useUserSession';
+import SectionConnexion from './SectionConnexion';
 
 function SectionHeader({ data, error, isLoaded}) {
 
   const navigate = useNavigate();
+  const { user } = useUserSession();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [pendingSearch, setPendingSearch] = useState(false);
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language === 'en' ? enUS : fr;
 
@@ -92,7 +97,7 @@ function SectionHeader({ data, error, isLoaded}) {
     setSelectedVille2(null)
     setIsSubmit1(false);
   }
-  
+
   useEffect(() => {
     // Fetch countries
     fetch(`${process.env.REACT_APP_API_URL}/api/Country/getcountries`)
@@ -116,6 +121,12 @@ function SectionHeader({ data, error, isLoaded}) {
 
   const handleSubmit1 = (e) => {
     e.preventDefault();
+    // Vérifier si l'utilisateur est connecté avant toute chose
+    if (!user) {
+      setPendingSearch(true);
+      setShowLoginModal(true);
+      return;
+    }
     // Valider les villes
     if (!selectedVille1 || !selectedVille2 || !selectedDate1) {
       setIsSubmit1(false)
@@ -135,7 +146,10 @@ function SectionHeader({ data, error, isLoaded}) {
       isCountrySearch: selectedTransport === 'conteneurs',
     };
 
-    // Pour les conteneurs, vérifier s'il y a des résultats avant de naviguer
+    // Vérifier s'il y a des résultats avant de naviguer
+    const searchMonth = (new Date(selectedDate1).getMonth() + 1).toString();
+    const searchYear = new Date(selectedDate1).getFullYear().toString();
+
     if (selectedTransport === 'conteneurs' && data?.containers) {
       const filteredContainers = data.containers.filter((item) => {
         return (
@@ -146,11 +160,8 @@ function SectionHeader({ data, error, isLoaded}) {
       });
 
       if (filteredContainers.length === 0) {
-        // Sauvegarder la recherche infructueuse si l'utilisateur est connecté
         const token = getToken();
         if (token) {
-          const searchMonth = (new Date(selectedDate1).getMonth() + 1).toString();
-          const searchYear = new Date(selectedDate1).getFullYear().toString();
           fetch(`${process.env.REACT_APP_API_URL}/api/search/addsearch`, {
             method: 'POST',
             headers: {
@@ -171,10 +182,60 @@ function SectionHeader({ data, error, isLoaded}) {
       }
     }
 
+    if (selectedTransport === 'Kilos' && data?.kilos) {
+      const filteredKilos = data.kilos.filter((item) => {
+        return (
+          item.startCity2?.name === selectedVille1.ville &&
+          item.endCity2?.name === selectedVille2.ville &&
+          format(new Date(item.dateOfDeparture), 'MM/yyyy', { locale: fr }) === format(new Date(selectedDate1), 'MM/yyyy', { locale: fr })
+        );
+      });
+
+      if (filteredKilos.length === 0) {
+        const token = getToken();
+        if (token) {
+          fetch(`${process.env.REACT_APP_API_URL}/api/search/addsearch`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              startCity: selectedVille1.ville,
+              endCity: selectedVille2.ville,
+              month: searchMonth,
+              year: searchYear,
+              status: 'kilo',
+            }),
+          }).catch(() => {});
+        }
+        setShowNoResultModal(true);
+        return;
+      }
+    }
+
     // Navigation après la soumission vers le composant ShowService
     navigate('/service', { state: { formData } });
   };
 
+  // Relancer la recherche automatiquement après connexion
+  useEffect(() => {
+    if (user && pendingSearch) {
+      setPendingSearch(false);
+      setShowLoginModal(false);
+      // Laisser le modal se fermer avant de lancer la recherche
+      setTimeout(() => {
+        handleSubmit1({ preventDefault: () => {} });
+      }, 2000);
+    }
+  }, [user, pendingSearch]);
+
+  // Annuler la recherche en attente si le modal est fermé sans connexion
+  useEffect(() => {
+    if (!showLoginModal && !user && pendingSearch) {
+      setPendingSearch(false);
+    }
+  }, [showLoginModal]);
 
   return (
     <>
@@ -403,6 +464,7 @@ function SectionHeader({ data, error, isLoaded}) {
           </button>
         </Modal.Body>
       </Modal>
+      <SectionConnexion show={showLoginModal} onHide={() => setShowLoginModal(false)} />
     </>
   );
 }

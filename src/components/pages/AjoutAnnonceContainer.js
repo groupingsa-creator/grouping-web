@@ -157,7 +157,7 @@ const AjoutAnnonceContainer = () => {
 
     useEffect(() => {
         if (redirectTo) {
-            navigate(redirectTo);
+            navigate(redirectTo, { state: { type: 'container' } });
         }
     }, [redirectTo, navigate]);
 
@@ -556,7 +556,7 @@ const AjoutAnnonceContainer = () => {
     
         useEffect(() => {
             if (redirectTo) {
-                navigate(redirectTo);
+                navigate(redirectTo, { state: { type: 'container' } });
             }
         }, [redirectTo, navigate]);
 

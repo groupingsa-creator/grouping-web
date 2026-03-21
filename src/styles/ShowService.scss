@@ -325,8 +325,16 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
                 border-radius: $radius;
                 overflow: hidden;
                 width: inherit;
+                position: relative;
+                z-index: 0;
                 #map{
                     height: 600px !important;
+                    width: 100% !important;
+                }
+                .leaflet-container {
+                    width: 100% !important;
+                    height: 100% !important;
+                    z-index: 1;
                 }
             }
         }

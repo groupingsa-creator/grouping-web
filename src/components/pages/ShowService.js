@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import '../../styles/AnnonceConteneur.scss';
 import '../../styles/ShowService.scss';
 import iconRetour from '../../assets/iconRetour.svg';
@@ -26,13 +26,25 @@ import aero2 from '../../assets/aero2.webp';
 import aero3 from '../../assets/aero3.webp';
 import { getToken } from '../sessionManager';
 import SEO from '../SEO';
+import useUserSession from '../useUserSession';
+import SectionConnexion from '../SectionConnexion';
 
 
 function ShowService({ data, error, isLoaded }) {
+  const { user } = useUserSession();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const navigate = useNavigate();
   const { content } = useParams();
   const routeLocation = useLocation();
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language === 'en' ? enUS : fr;
+
+  // Afficher le modal de connexion si l'utilisateur n'est pas connecté
+  useEffect(() => {
+    if (!user) {
+      setShowLoginModal(true);
+    }
+  }, [user]);
   
   const [selectedTransport, setSelectedTransport] = useState('Kilos');
   const [selectedVille1, setSelectedVille1] = useState(null);
@@ -340,6 +352,13 @@ const filteredItems = selectedTransport !== 'Kilos'
           </div>
         </div>
       </div>
+      <SectionConnexion
+        show={showLoginModal}
+        onHide={() => {
+          setShowLoginModal(false);
+          if (!user) navigate('/');
+        }}
+      />
     </>
   );
 }

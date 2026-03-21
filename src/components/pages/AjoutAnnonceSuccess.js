@@ -1,10 +1,12 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import '../../styles/AjoutAnnonceSuccess.scss';
 
 function AjoutAnnonceSuccess() {const navigate = useNavigate();
     const { t } = useTranslation();
+    const location = useLocation();
+    const adType = location.state?.type;
     const goBack = () => {
         navigate(-1); // -1 revient à la page précédente
     };
@@ -25,7 +27,7 @@ function AjoutAnnonceSuccess() {const navigate = useNavigate();
             </div>
             <div className='AjoutAnnonceSuccess_inside4'>
                 <h2>{t('success.congratulations')}</h2>
-                <span>{t('success.processingMessage')}</span>
+                <span>{t(adType === 'kilo' ? 'success.processingMessageKilo' : 'success.processingMessageContainer')}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="257.469" height="258" viewBox="0 0 257.469 258">
                     <g id="Groupe_2404" data-name="Groupe 2404" transform="translate(-49.021 -151)">
                         <g id="Floor" transform="translate(49.021 260.35)" opacity="0.6">

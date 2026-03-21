@@ -48,8 +48,8 @@ $shadow1: 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 
 // Fenêtre de chat
 .ChatBot_window {
-  width: 350px;
-  height: 500px;
+  width: 370px;
+  height: 520px;
   background: white;
   border-radius: $radius;
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);
@@ -81,9 +81,35 @@ $shadow1: 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
   justify-content: space-between;
   flex-shrink: 0;
 
+  &_left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   &_title {
     font-size: 16px;
     font-weight: 700;
+  }
+
+  &_status {
+    font-size: 11px;
+    opacity: 0.7;
+
+    &--online {
+      opacity: 1;
+
+      &::before {
+        content: '';
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        margin-right: 5px;
+        vertical-align: middle;
+      }
+    }
   }
 
   &_close {
@@ -137,7 +163,7 @@ $shadow1: 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
 
 // Bulles de message
 .ChatBot_message {
-  max-width: 80%;
+  max-width: 85%;
   padding: 10px 14px;
   border-radius: $radius;
   font-size: 14px;
@@ -156,6 +182,128 @@ $shadow1: 0px 0px 8px rgba($color: #000000, $alpha: 0.16);
     background: $color2;
     color: #1a1a1a;
     border-bottom-left-radius: $radius2;
+
+    // Styles pour le contenu Markdown
+    p {
+      margin: 0 0 8px 0;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    strong, b {
+      font-weight: 700;
+      color: $color1;
+    }
+
+    em, i {
+      font-style: italic;
+    }
+
+    ol, ul {
+      margin: 6px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      line-height: 1.45;
+    }
+
+    h1, h2, h3, h4, h5 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: $color1;
+      margin: 10px 0 4px 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 12.5px;
+      font-family: monospace;
+    }
+
+    a {
+      color: $color3;
+      text-decoration: underline;
+
+      &:hover {
+        color: $color1;
+      }
+    }
+  }
+
+  &--error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    font-size: 13px;
+  }
+}
+
+// Suggestions rapides
+.ChatBot_suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ChatBot_suggestion {
+  background: white;
+  border: 1px solid $color3;
+  color: $color3;
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  line-height: 1.4;
+
+  &:hover {
+    background: $color3;
+    color: white;
+  }
+}
+
+// Bannière de reconnexion
+.ChatBot_reconnect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #fef3c7;
+  border-top: 1px solid #fde68a;
+  flex-shrink: 0;
+
+  span {
+    font-size: 12px;
+    color: #92400e;
+  }
+
+  button {
+    background: none;
+    border: 1px solid #d97706;
+    color: #d97706;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #fffbeb;
+    }
   }
 }
 

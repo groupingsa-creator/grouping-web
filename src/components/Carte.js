@@ -1,78 +1,94 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import 'leaflet/dist/leaflet.css';
 import '../styles/Carte.scss';
-import { GoogleMap, useJsApiLoader, MarkerF } from '@react-google-maps/api';
+import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import marqueur_conteneur from '../assets/marqueur_conteneur.svg';
 import marqueur_kilo from '../assets/marqueur_kilo.svg';
 
-const containerStyle = { width: '100%', height: '793px' };
+// Icônes personnalisées pour les marqueurs
+const kiloIcon = new L.Icon({
+  iconUrl: marqueur_kilo,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
 
-function Carte({ selectedTransport, data }) {
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY
-  });
+const conteneurIcon = new L.Icon({
+  iconUrl: marqueur_conteneur,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
 
-  const [map, setMap] = useState(null);
+// Force le recalcul de la taille de la carte après le montage
+function InvalidateSize() {
+  const map = useMap();
+  useEffect(() => {
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+  }, [map]);
+  return null;
+}
+
+// Composant pour adapter les bornes de la carte aux marqueurs (une seule fois par changement de données)
+function FitBounds({ data, selectedTransport }) {
+  const map = useMap();
+  const lastKeyRef = useRef(null);
 
   useEffect(() => {
-    if (isLoaded && map && data) {
-      const bounds = new window.google.maps.LatLngBounds();
+    if (!data || data.length === 0) return;
 
-      // Ajouter les coordonnées des kilos ou containers dans les bornes selon le transport sélectionné
-      if (selectedTransport === 'Kilos') {
-        data?.forEach((kilo) => {
-          if (kilo.coords?.latitude && kilo.coords?.longitude) {
-            bounds.extend({ lat: Number(kilo.coords.latitude), lng: Number(kilo.coords.longitude) });
-          }
-        });
-      } else {
-        data?.forEach((container) => {
-          if (container.coords?.latitude && container.coords?.longitude) {
-            bounds.extend({ lat: Number(container.coords.latitude), lng: Number(container.coords.longitude) });
-          }
-        });
-      }
+    const positions = data
+      .filter((item) => item.coords?.latitude && item.coords?.longitude)
+      .map((item) => [Number(item.coords.latitude), Number(item.coords.longitude)]);
 
-      // Si des marqueurs existent, adapter la carte aux bornes
-      if (!bounds.isEmpty()) {
-        map.fitBounds(bounds);
-      }
+    // Créer une clé unique basée sur les positions et le transport pour ne fitBounds qu'au changement réel
+    const key = selectedTransport + '|' + positions.map(p => p.join(',')).join(';');
+    if (key === lastKeyRef.current) return;
+    lastKeyRef.current = key;
+
+    if (positions.length > 0) {
+      const bounds = L.latLngBounds(positions);
+      map.fitBounds(bounds, { padding: [30, 30] });
     }
-  }, [selectedTransport, isLoaded, map, data]); // Recalculer chaque fois que les données, selectedTransport, isLoaded ou la carte changent
+  }, [data, selectedTransport, map]);
 
-  const onLoad = (mapInstance) => {
-    setMap(mapInstance);
-  };
+  return null;
+}
 
-  const onUnmount = () => {
-    setMap(null);
-  };
+function Carte({ selectedTransport, data }) {
+  const items = data?.filter((item) => item.coords?.latitude && item.coords?.longitude) || [];
+  const icon = selectedTransport === 'Kilos' ? kiloIcon : conteneurIcon;
 
-  return isLoaded && (
-    <div id="map" style={{ width: '100%' }}>
-      <GoogleMap
-        mapContainerStyle={containerStyle}
-        onLoad={onLoad}
-        onUnmount={onUnmount}
+  return (
+    <div id="map" style={{ width: '100%', height: '100%' }}>
+      <MapContainer
+        center={[0, 0]}
+        zoom={2}
+        minZoom={2}
+        maxZoom={19}
+        scrollWheelZoom={true}
+        zoomControl={true}
+        style={{ width: '100%', height: '100%' }}
       >
-        {selectedTransport === 'Kilos' && data?.map((item, index) => (
-          <MarkerF
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          minZoom={2}
+          maxZoom={19}
+        />
+        <InvalidateSize />
+        <FitBounds data={data} selectedTransport={selectedTransport} />
+        {items.map((item, index) => (
+          <Marker
             key={index}
-            position={{ lat: Number(item.coords?.latitude), lng: Number(item.coords?.longitude) }}
-            icon={marqueur_kilo}
+            position={[Number(item.coords.latitude), Number(item.coords.longitude)]}
+            icon={icon}
           />
         ))}
-
-        {selectedTransport === 'Conteneurs' && data?.map((item, index) => (
-          <MarkerF
-            key={index}
-            position={{ lat: Number(item.coords?.latitude), lng: Number(item.coords?.longitude) }}
-            icon={marqueur_conteneur}
-          />
-        ))}
-      </GoogleMap>
+      </MapContainer>
     </div>
   );
 }
 
 export default Carte;
-

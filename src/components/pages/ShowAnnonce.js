@@ -24,10 +24,10 @@ function ShowAnnonce({setGoogleCon, googleCon, data, error, isLoaded }) {
     };
     const handleSignOut = async () => {
       try {
-        await firebaseSignOut(); // Utilisation de la fonction firebaseSignOut pour déconnecter l'utilisateur
-        setGoogleCon(''); // Réinitialisation de l'état de connexion
         localStorage.clear();
         setUser(null);
+        setGoogleCon('');
+        await firebaseSignOut();
       } catch (error) {
         // Error silenced
       }

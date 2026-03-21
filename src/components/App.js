@@ -1,5 +1,5 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { Routes, Route,  useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Navigation from './Navigation';
 import Footer from './Footer';
 import '../styles/App.scss';
@@ -149,8 +149,26 @@ function App() {
         window.scrollTo(0, 0);
     }, [location.pathname]);
 
+    // Redirection immédiate des routes inexistantes vers l'accueil
+    const validPaths = useMemo(() => [
+        '/', '/about', '/contact', '/service', '/ajoutAnnonce',
+        '/ajoutAnnonce/container', '/ajoutAnnonce/kilo', '/ajoutAnnonce/success',
+        '/showAnnonce', '/showGoChat', '/chat', '/profil',
+        '/showStatistique', '/showPayment'
+    ], []);
 
+    const isValidRoute = useMemo(() => {
+        const path = location.pathname;
+        return validPaths.includes(path)
+            || path.startsWith('/service/')
+            || path.startsWith('/editAnnonce/');
+    }, [location.pathname, validPaths]);
 
+    useEffect(() => {
+        if (!isValidRoute) {
+            navigate('/', { replace: true });
+        }
+    }, [isValidRoute, navigate]);
 
     // Affiche un spinner pendant le chargement initial
     if (loading) {
@@ -178,6 +196,7 @@ function App() {
                 <Route path="/showStatistique" element={<ShowStatistique  googleCon={googleCon} setGoogleCon={setGoogleCon} data={data} dataUser={dataUser} error={error} isLoaded={isLoaded}/>} />
                 <Route path="/showPayment" element={<ShowPayment  googleCon={googleCon} setGoogleCon={setGoogleCon} data={data} error={error} isLoaded={isLoaded}/>} />
                 <Route path="/editAnnonce/:type/:id" element={<EditAnnonce />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
             {(isFooter && !isShowAnnonce) && <Footer data={data} error={error} />}

@@ -13,10 +13,11 @@ import { saveSession } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
 function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
-  const [isConnexionVisible, setIsConnexionVisible] = useState(true); // État pour afficher la connexion
-  const [isInscriptionVisible, setIsInscriptionVisible] = useState(false); // État pour afficher l'inscription
-  const [isAuthVisible, setIsAuthVisible] = useState(false); // État pour afficher l'authentification
-  const [isForgotPasswordVisible, setIsForgotPasswordVisible] = useState(false); // État pour afficher le mot de passe oublié
+  const [isConnexionVisible, setIsConnexionVisible] = useState(true);
+  const [isInscriptionVisible, setIsInscriptionVisible] = useState(false);
+  const [isAuthVisible, setIsAuthVisible] = useState(false);
+  const [isForgotPasswordVisible, setIsForgotPasswordVisible] = useState(false);
+  const [googleError, setGoogleError] = useState('');
 
   const { setUser } = useUserSession();
   const { t } = useTranslation();
@@ -49,12 +50,14 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
         const responseData = await response.json();
         const token = responseData.token.replace('Bearer ', '');
         saveSession({ uid: responseData.user._id, email: responseData.user.email, name: responseData.user.name, token, state: responseData.status, photoURL: data.user.photoURL });
-        setUser({ uid: responseData.user._id, state: responseData.status, email: responseData.user.email, name: responseData.user.name, photoURL: data.user.photoURL, token })
+        setUser({ uid: responseData.user._id, state: responseData.status, email: responseData.user.email, name: responseData.user.name, photoURL: data.user.photoURL, token });
+        onHide();
       } else {
-        alert(t('auth.authFailed'))
+        setGoogleError(t('auth.authFailed'));
       }
     } catch (error) {
-      alert(t('auth.connectionError'))
+      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
+      setGoogleError(t('auth.networkError'));
     }
   };
 
@@ -116,8 +119,8 @@ function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
           <GroupingAuth />
         ) : (
           <>
-            {isConnexionVisible && <GroupingConnexion handleClick={handleConnexionClick} handleConnectWithGoole={handleConnectWithGoole} handleForgotPassword={handleForgotPasswordClick} />}
-            {isInscriptionVisible && <GroupingInscription handleAuth={handleAuthClick} handleClick={handleInscriptionClick} handleConnectWithGoole={handleConnectWithGoole} />}
+            {isConnexionVisible && <GroupingConnexion handleClick={handleConnexionClick} handleConnectWithGoole={handleConnectWithGoole} handleForgotPassword={handleForgotPasswordClick} onLoginSuccess={onHide} googleError={googleError} setGoogleError={setGoogleError} />}
+            {isInscriptionVisible && <GroupingInscription handleAuth={handleAuthClick} handleClick={handleInscriptionClick} handleConnectWithGoole={handleConnectWithGoole} googleError={googleError} setGoogleError={setGoogleError} />}
             {isForgotPasswordVisible && <GroupingForgotPassword handleClick={handleBackToConnexion} />}
           </>
         )}

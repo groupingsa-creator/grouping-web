@@ -28,6 +28,7 @@
     "flag-icons": "^7.2.3",
     "i18next": "^25.8.7",
     "leaflet": "^1.9.4",
+    "marked": "^17.0.5",
     "react": "^18.3.1",
     "react-bootstrap": "^2.10.2",
     "react-chartjs-2": "^5.3.1",
@@ -45,9 +46,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "start": "craco start",
+    "build": "craco build",
+    "test": "craco test",
     "eject": "react-scripts eject"
   },
   "overrides": {
@@ -72,6 +73,8 @@
     ]
   },
   "devDependencies": {
-    "sass": "1.77.6"
+    "@craco/craco": "^7.1.0",
+    "sass": "1.77.6",
+    "sharp": "^0.34.5"
   }
 }

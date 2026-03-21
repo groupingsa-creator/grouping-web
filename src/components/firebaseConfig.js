@@ -1,8 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
-
-import {getAuth, GoogleAuthProvider, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signOut } from 'firebase/auth';
+import { getMessaging, getToken as getFcmToken, onMessage } from 'firebase/messaging';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -21,12 +21,20 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
+// Initialize Firebase Cloud Messaging
+let messaging = null;
+try {
+  messaging = getMessaging(app);
+} catch (e) {
+  // FCM not supported in this browser
+}
+
 const firebaseSignOut = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      // Sign out error silenced
-    }
-  };
-  
-  export { auth, provider, app, firebaseSignOut };
+  try {
+    await signOut(auth);
+  } catch (error) {
+    // Sign out error silenced
+  }
+};
+
+export { auth, provider, app, messaging, getFcmToken, onMessage, firebaseSignOut };
