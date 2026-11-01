@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import '../../styles/ShowProfil.scss';
 import iconRetour from '../../assets/iconRetour.svg';
@@ -29,6 +29,47 @@ function ShowProfil({ setGoogleCon }) {
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [loadingPassword, setLoadingPassword] = useState(false);
     const [passwordError, setPasswordError] = useState('');
+
+    // Referral
+    const [referralCode, setReferralCode] = useState('');
+
+    // Account deletion
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const [deleteEmailConfirm, setDeleteEmailConfirm] = useState('');
+    const [deleteReason, setDeleteReason] = useState('');
+    const [deleteError, setDeleteError] = useState('');
+    const [loadingDelete, setLoadingDelete] = useState(false);
+
+    useEffect(() => {
+        const token = getToken();
+        if (!token) return;
+        fetch(`${process.env.REACT_APP_API_URL}/api/user/getreferralcode`, {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                if (data && data.status === 0 && data.referralCode) {
+                    setReferralCode(data.referralCode);
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const handleCopyReferral = async () => {
+        if (!referralCode) return;
+        try {
+            await navigator.clipboard.writeText(referralCode);
+            showSuccess(t('profil.codeCopied'));
+        } catch {
+            const textarea = document.createElement('textarea');
+            textarea.value = referralCode;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try { document.execCommand('copy'); showSuccess(t('profil.codeCopied')); } catch {}
+            document.body.removeChild(textarea);
+        }
+    };
 
     const goBack = () => {
         navigate(-1);
@@ -156,6 +197,51 @@ function ShowProfil({ setGoogleCon }) {
     const showSuccess = (msg) => {
         setSuccessMsg(msg);
         setTimeout(() => setSuccessMsg(''), 3000);
+    };
+
+    const openDeleteModal = () => {
+        setDeleteEmailConfirm('');
+        setDeleteReason('');
+        setDeleteError('');
+        setDeletingAccount(true);
+    };
+
+    const handleDeleteAccount = async () => {
+        setDeleteError('');
+        if (!user?.email) return;
+        if (deleteEmailConfirm.trim().toLowerCase() !== user.email.toLowerCase()) {
+            setDeleteError(t('profil.deleteAccountEmailMismatch'));
+            return;
+        }
+        setLoadingDelete(true);
+        try {
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/user/request-deletion`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: user.email,
+                    fullname: user.name || '',
+                    reason: deleteReason.trim()
+                })
+            });
+            const result = await res.json();
+            if (result.status === 0) {
+                setDeletingAccount(false);
+                showSuccess(t('profil.deleteAccountSuccess'));
+                try { await firebaseSignOut(); } catch {}
+                setGoogleCon('');
+                clearSession();
+                setTimeout(() => {
+                    setUser(null);
+                    navigate('/');
+                }, 1500);
+            } else {
+                setDeleteError(result.message || t('profil.deleteAccountError'));
+            }
+        } catch {
+            setDeleteError(t('profil.deleteAccountError'));
+        }
+        setLoadingDelete(false);
     };
 
     return (
@@ -351,6 +437,46 @@ function ShowProfil({ setGoogleCon }) {
                         </p>
                     </div>
                 </div>
+
+                {referralCode && (
+                    <div className='ShowProfil_right_referral'>
+                        <div className='ShowProfil_right_referral_header'>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#033E8C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                            <div>
+                                <h2>{t('profil.referralTitle')}</h2>
+                                <p>{t('profil.referralDescription')}</p>
+                            </div>
+                        </div>
+                        <div className='ShowProfil_right_referral_code'>
+                            <span className='ShowProfil_right_referral_code_value'>{referralCode}</span>
+                            <button type='button' className='ShowProfil_right_referral_code_copy' onClick={handleCopyReferral}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span>{t('profil.copyCode')}</span>
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                <div className='ShowProfil_right_danger'>
+                    <button type='button' className='ShowProfil_right_danger_btn' onClick={openDeleteModal}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6"/>
+                            <path d="M14 11v6"/>
+                            <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        <span>{t('profil.deleteAccount')}</span>
+                    </button>
+                </div>
             </div>
 
             {editingName && (
@@ -441,6 +567,47 @@ function ShowProfil({ setGoogleCon }) {
                             </button>
                             <button className='ShowProfil_modal_save' onClick={handlePasswordSave} disabled={loadingPassword || !oldPassword.trim() || !newPassword.trim()}>
                                 {loadingPassword ? t('common.loading') : t('profil.modify')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {deletingAccount && (
+                <div className='ShowProfil_modal_overlay' onClick={() => !loadingDelete && setDeletingAccount(false)}>
+                    <div className='ShowProfil_modal ShowProfil_modal--danger' onClick={(e) => e.stopPropagation()}>
+                        <h3>{t('profil.deleteAccountTitle')}</h3>
+                        <p className='ShowProfil_modal_warning'>{t('profil.deleteAccountWarning')}</p>
+                        {deleteError && <div className='ShowProfil_modal_error'>{deleteError}</div>}
+                        <div className='ShowProfil_modal_field'>
+                            <label>{t('profil.deleteAccountConfirmEmail')}</label>
+                            <div className='ShowProfil_modal_field_input'>
+                                <input
+                                    type='email'
+                                    value={deleteEmailConfirm}
+                                    onChange={(e) => setDeleteEmailConfirm(e.target.value)}
+                                    placeholder={user?.email || ''}
+                                    autoFocus
+                                />
+                            </div>
+                        </div>
+                        <div className='ShowProfil_modal_field'>
+                            <label>{t('profil.deleteAccountReason')}</label>
+                            <div className='ShowProfil_modal_field_input'>
+                                <input
+                                    type='text'
+                                    value={deleteReason}
+                                    onChange={(e) => setDeleteReason(e.target.value)}
+                                    maxLength={200}
+                                />
+                            </div>
+                        </div>
+                        <div className='ShowProfil_modal_actions'>
+                            <button className='ShowProfil_modal_cancel' onClick={() => setDeletingAccount(false)} disabled={loadingDelete}>
+                                {t('profil.cancel')}
+                            </button>
+                            <button className='ShowProfil_modal_save ShowProfil_modal_save--danger' onClick={handleDeleteAccount} disabled={loadingDelete || !deleteEmailConfirm.trim()}>
+                                {loadingDelete ? t('common.loading') : t('profil.deleteAccountConfirm')}
                             </button>
                         </div>
                     </div>

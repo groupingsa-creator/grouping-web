@@ -18,6 +18,7 @@ import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
 import { NavLink } from 'react-bootstrap';
 import SectionConnexion from "../SectionConnexion";
+import SectionTracking from "../SectionTracking";
 import useUserSession from '../useUserSession';
 import { getToken } from '../sessionManager';
 import useElapsedTime from '../useElapsedTime';
@@ -45,6 +46,7 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
   const [wasConnectedBefore, setWasConnectedBefore] = useState(!!user);
   const [likeCount, setLikeCount] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [trackingShow, setTrackingShow] = useState(false);
 
 
   //comportement lorsqu'on affiche/ferme le popup de connexion
@@ -391,6 +393,15 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
                         <span>{item.transitaire}</span>
                       </p>
                     )}
+                    {content === 'Conteneurs' && item?.bookingReference && (
+                      <button type='button' className='ShowPartage_trackBtn' onClick={() => setTrackingShow(true)}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="10" r="3"/>
+                          <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>
+                        </svg>
+                        <span>{t('showPartage.trackContainer')}</span>
+                      </button>
+                    )}
                     <h3 className='ShowPartage_infosH3'>{t('showPartage.additionalInfo')}</h3>
                     <p className='ShowPartage_infos'>{item?.description || t('showPartage.none')}</p>
                   </div>
@@ -427,6 +438,11 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
       {!isCon &&
         <SectionConnexion show={modalShow} onHide={handleModalHide}/>
       }
+      <SectionTracking
+        show={trackingShow}
+        onHide={() => setTrackingShow(false)}
+        initialBookingRef={item?.bookingReference || ''}
+      />
     </>
   );
 }

@@ -5,6 +5,7 @@ import SectionTracking from './SectionTracking';
 import Modal from 'react-bootstrap/Modal';
 import '../styles/Footer.scss';
 import useUserSession from './useUserSession';
+import { getToken } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
 import { firebaseSignOut } from './firebaseConfig';
@@ -24,6 +25,58 @@ function Footer({data, error}) {
     const [modalShow2, setModalShow2] = useState(false);
     const [showTerms, setShowTerms] = useState(false);
     const [showLegal, setShowLegal] = useState(false);
+    const [showAbout, setShowAbout] = useState(false);
+    const [showContact, setShowContact] = useState(false);
+    const [contactObject, setContactObject] = useState('');
+    const [contactMessage, setContactMessage] = useState('');
+    const [contactSubmitting, setContactSubmitting] = useState(false);
+    const [contactSuccess, setContactSuccess] = useState(false);
+    const [contactError, setContactError] = useState('');
+
+    const handleContactClose = () => {
+        setShowContact(false);
+        setContactObject('');
+        setContactMessage('');
+        setContactSuccess(false);
+        setContactError('');
+    };
+
+    const handleContactSend = async () => {
+        if (!contactObject.trim() || !contactMessage.trim()) {
+            setContactError(t('contact.fillAllFields'));
+            return;
+        }
+        setContactError('');
+        setContactSubmitting(true);
+        try {
+            const token = getToken();
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/user/contactus`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    message: contactMessage,
+                    object: contactObject,
+                    name: user?.name || '',
+                    mail: user?.email || ''
+                })
+            });
+            const data = await res.json();
+            if (data.status === 0 || res.ok) {
+                setContactObject('');
+                setContactMessage('');
+                setContactSuccess(true);
+            } else {
+                setContactError(t('contact.sendError'));
+            }
+        } catch (err) {
+            setContactError(t('contact.sendError'));
+        } finally {
+            setContactSubmitting(false);
+        }
+    };
 
     const handleModalShow = () => {
         setModalShow(true)
@@ -54,8 +107,8 @@ function Footer({data, error}) {
             <div className='Footer_inside'>
                 <div className='Footer_inside1'>
                     <div className='Footer_inside1_a'>
-                        <div className='Footer_inside1_c_span'><span>{t('footer.about')}</span> <span className='fw-bold'>{t('footer.grouping')}</span></div>
-                        <span className='Footer_inside1_c_span'>{t('footer.contactUs')}</span>
+                        <div className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowAbout(true)}><span>{t('footer.about')}</span> <span className='fw-bold'>{t('footer.grouping')}</span></div>
+                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowContact(true)}>{t('footer.contactUs')}</span>
                     </div>
                     <div className='Footer_inside1_b'>
                     {isCon ?
@@ -129,6 +182,105 @@ function Footer({data, error}) {
 
             <h5>12. {t('legal.terms.contactTitle')}</h5>
             <p>{t('legal.terms.contactText')}</p>
+          </Modal.Body>
+        </Modal>
+
+        {/* Modal À propos de Grouping */}
+        <Modal show={showAbout} onHide={() => setShowAbout(false)} size="lg" centered scrollable className="FooterLegalModal">
+          <Modal.Header closeButton>
+            <Modal.Title>{t('about.title')}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body className="FooterLegalModal_body">
+            <h5>{t('about.missionTitle')}</h5>
+            <p>{t('about.missionText')}</p>
+
+            <h5>{t('about.howTitle')}</h5>
+            <p>{t('about.howText')}</p>
+
+            <h5>{t('about.servicesTitle')}</h5>
+            <ul>
+              <li>{t('about.service1')}</li>
+              <li>{t('about.service2')}</li>
+              <li>{t('about.service3')}</li>
+              <li>{t('about.service4')}</li>
+              <li>{t('about.service5')}</li>
+            </ul>
+
+            <h5>{t('about.valuesTitle')}</h5>
+            <p><strong>{t('about.value1Title')}</strong> — {t('about.value1Text')}</p>
+            <p><strong>{t('about.value2Title')}</strong> — {t('about.value2Text')}</p>
+            <p><strong>{t('about.value3Title')}</strong> — {t('about.value3Text')}</p>
+
+            <h5>{t('about.platformsTitle')}</h5>
+            <p>{t('about.platformsText')}</p>
+          </Modal.Body>
+        </Modal>
+
+        {/* Modal Nous contacter */}
+        <Modal show={showContact} onHide={handleContactClose} size="lg" centered scrollable className="FooterLegalModal FooterContactModal">
+          <Modal.Header closeButton>
+            <Modal.Title>{t('contact.title')}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body className="FooterLegalModal_body">
+            {!user ? (
+              <div className="FooterContactModal_login">
+                <p>{t('contact.loginRequired')}</p>
+                <button className="FooterContactModal_loginBtn" onClick={() => { handleContactClose(); handleModalShow(); }}>{t('nav.login')}</button>
+              </div>
+            ) : contactSuccess ? (
+              <div className="FooterContactModal_success">
+                <div className="FooterContactModal_success_icon">✓</div>
+                <h5>{t('contact.successTitle')}</h5>
+                <p>{t('contact.successText')}</p>
+                <button className="FooterContactModal_sendBtn" onClick={handleContactClose}>{t('contact.ok')}</button>
+              </div>
+            ) : (
+              <>
+                <p>{t('contact.introText')}</p>
+
+                {contactError && (
+                  <div className="FooterContactModal_error">
+                    <span>{contactError}</span>
+                    <button type="button" onClick={() => setContactError('')}>✕</button>
+                  </div>
+                )}
+
+                <div className="FooterContactModal_field">
+                  <label>{t('contact.fromLabel')}</label>
+                  <input type="email" value={user?.email || ''} readOnly className="FooterContactModal_input FooterContactModal_input--readonly" />
+                </div>
+
+                <div className="FooterContactModal_field">
+                  <label>{t('contact.subjectLabel')}</label>
+                  <input
+                    type="text"
+                    value={contactObject}
+                    onChange={(e) => setContactObject(e.target.value)}
+                    placeholder={t('contact.subjectPlaceholder')}
+                    className="FooterContactModal_input"
+                  />
+                </div>
+
+                <div className="FooterContactModal_field">
+                  <label>{t('contact.messageLabel')}</label>
+                  <textarea
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
+                    placeholder={t('contact.messagePlaceholder')}
+                    className="FooterContactModal_textarea"
+                    rows={6}
+                  />
+                </div>
+
+                <button
+                  className="FooterContactModal_sendBtn"
+                  onClick={handleContactSend}
+                  disabled={contactSubmitting}
+                >
+                  {contactSubmitting ? t('contact.sending') : t('contact.sendBtn')}
+                </button>
+              </>
+            )}
           </Modal.Body>
         </Modal>
 

@@ -444,6 +444,25 @@ $breakpoint-xxl: 1920px;
                             width: 100%;
                         }
                     }
+                    .ShowPartage_trackBtn{
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        border: 2px solid #033E8C;
+                        border-radius: 25px;
+                        background: white;
+                        color: #033E8C;
+                        font-size: 14px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: .25s;
+                        &:hover{
+                            background: #033E8C;
+                            color: white;
+                        }
+                    }
                 }
                 &_right{
                     width: 50%;

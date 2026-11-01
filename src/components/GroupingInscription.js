@@ -17,7 +17,8 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
     countryCity: '',
     name: '',
     email: '',
-    password: ''
+    password: '',
+    referralCode: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -157,18 +158,33 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
     if (Object.keys(formErrors).length === 0) {
       setIsSubmitting(true);
       try {
+        const { referralCode, ...registerPayload } = formData;
         const response = await fetch(`${process.env.REACT_APP_API_URL}/api/user/register`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(registerPayload),
         });
 
         const result = await response.json();
         if (response.ok) {
           if (result.status === 0) {
             setShowError('');
+
+            if (referralCode && referralCode.trim() && result.token) {
+              try {
+                await fetch(`${process.env.REACT_APP_API_URL}/api/user/applyreferral`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${result.token}`
+                  },
+                  body: JSON.stringify({ referralCode: referralCode.trim().toUpperCase() }),
+                });
+              } catch {}
+            }
+
             saveSession({ uid: result.user._id, email: result.user.email, name: result.user.name, token: result.token, state: 1 });
             setUser({ uid: result.user._id, email: result.user.email, name: result.user.name, token: result.token, state: 1 });
           } else {
@@ -177,7 +193,8 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
               countryCity: '',
               name: '',
               email: '',
-              password: ''
+              password: '',
+              referralCode: ''
             });
           }
         }
@@ -257,6 +274,19 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
               />
               <img src={eye2} alt='eye2' onClick={() => setShowPassword(!showPassword)} style={{cursor: 'pointer'}} />
               <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
+            </FloatingLabel>
+          </Form.Group>
+          <Form.Group className="mb-2" controlId="referralCode">
+            <FloatingLabel controlId="floatingInputReferral" label={t('auth.referralCodeOptional')} className="mb-2">
+              <span className='form-floating-blueMagic'></span>
+              <Form.Control
+                type="text"
+                placeholder={t('auth.referralPlaceholder')}
+                name="referralCode"
+                value={formData.referralCode}
+                onChange={(e) => setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }))}
+                maxLength={20}
+              />
             </FloatingLabel>
           </Form.Group>
           <Button className='btn_inscrip' type="submit" disabled={isSubmitting}>

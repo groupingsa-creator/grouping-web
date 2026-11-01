@@ -82,7 +82,10 @@
     "confirmCode": "Veuillez confirmer le code à 4 chiffres",
     "noCodeReceived": "Vous n'avez pas reçu de code ?",
     "resendCode": "Renvoyez le code",
-    "confirmCodeBtn": "Confirmer le code"
+    "confirmCodeBtn": "Confirmer le code",
+    "referralCodeOptional": "Code de parrainage (optionnel)",
+    "referralPlaceholder": "Ex: GRP-AB12CD",
+    "referralInvalid": "Code de parrainage invalide"
   },
   "footer": {
     "about": "A propos de",
@@ -316,7 +319,8 @@
     "sharedContainers": "partages de conteneurs",
     "startDiscussion": "Démarrer la discussion",
     "timeAgo": "il y a {{time}}",
-    "transitaire": "Transitaire"
+    "transitaire": "Transitaire",
+    "trackContainer": "Suivre ce conteneur"
   },
   "showService": {
     "sharesOf": "partages de",
@@ -429,12 +433,56 @@
     "suggestion4": "Comment fonctionne Grouping ?"
   },
   "about": {
-    "title": "À propos de nous",
-    "description": "Ceci est la page À propos."
+    "title": "À propos de Grouping",
+    "missionTitle": "Notre mission",
+    "missionText": "Grouping est une plateforme numérique de mise en relation qui facilite le partage d'espaces de conteneurs maritimes et de kilos de bagages aériens à travers le monde. Notre objectif est de rendre le transport international plus accessible, plus économique et plus collaboratif.",
+    "howTitle": "Comment ça marche ?",
+    "howText": "Les utilisateurs disposant d'espace disponible dans leurs conteneurs ou bagages publient des annonces sur Grouping. Les personnes souhaitant expédier des marchandises ou effets personnels peuvent rechercher ces annonces, contacter les annonceurs et organiser le partage directement via notre messagerie intégrée.",
+    "servicesTitle": "Nos services",
+    "service1": "Publication et recherche d'annonces de partage (kilos de bagages aériens et espaces de conteneurs maritimes)",
+    "service2": "Messagerie intégrée en temps réel entre utilisateurs",
+    "service3": "Tracking de conteneurs maritimes par numéro de BL",
+    "service4": "Notifications en temps réel (web et mobile)",
+    "service5": "Assistant IA pour guider les utilisateurs sur la plateforme",
+    "valuesTitle": "Nos valeurs",
+    "value1Title": "Accessibilité",
+    "value1Text": "Rendre le transport international à la portée de tous, partout dans le monde.",
+    "value2Title": "Confiance",
+    "value2Text": "Assurer la sécurité des échanges grâce à la vérification des comptes et la modération des annonces.",
+    "value3Title": "Collaboration",
+    "value3Text": "Encourager le partage et l'entraide entre utilisateurs pour optimiser les coûts de transport.",
+    "platformsTitle": "Nos plateformes",
+    "platformsText": "Grouping est disponible sur le web (groupingpro.com) et sur mobile (Android). Les deux versions sont synchronisées en temps réel pour vous offrir la meilleure expérience possible."
   },
   "contact": {
     "title": "Nous contacter",
-    "description": "Ceci est la page de contact."
+    "introText": "Une question, une suggestion ou besoin d'assistance ? Notre équipe est à votre disposition pour vous aider.",
+    "emailTitle": "Par email",
+    "emailText": "Envoyez-nous un message à :",
+    "emailAddress": "contact@groupingpro.com",
+    "subjectsTitle": "Sujets fréquents",
+    "subject1": "Problème de connexion ou de création de compte",
+    "subject2": "Question sur une annonce ou un annonceur",
+    "subject3": "Signaler un contenu inapproprié",
+    "subject4": "Demande de suppression de compte",
+    "subject5": "Partenariat ou proposition commerciale",
+    "responseTitle": "Délai de réponse",
+    "responseText": "Nous nous efforçons de répondre à toutes les demandes dans un délai de 48 heures ouvrables.",
+    "assistantTitle": "Assistant Grouping",
+    "assistantText": "Pour une réponse immédiate, utilisez notre assistant IA disponible sur la page d'accueil. Il peut vous guider sur toutes les fonctionnalités de la plateforme.",
+    "loginRequired": "Veuillez vous connecter pour nous envoyer un message.",
+    "fromLabel": "De",
+    "subjectLabel": "Objet",
+    "subjectPlaceholder": "Entrez l'objet de votre message",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Tapez votre texte ici",
+    "sendBtn": "Envoyer",
+    "sending": "Envoi en cours...",
+    "fillAllFields": "Veuillez remplir tous les champs.",
+    "sendError": "Une erreur est survenue lors de l'envoi. Veuillez réessayer.",
+    "successTitle": "Message envoyé !",
+    "successText": "Votre message a bien été envoyé. Notre équipe vous répondra dans les plus brefs délais.",
+    "ok": "OK"
   },
   "profil": {
     "title": "Mon profil",
@@ -458,7 +506,20 @@
     "wrongOldPassword": "L'ancien mot de passe est incorrect",
     "passwordChanged": "Mot de passe modifié avec succès",
     "googleInfo": "Si vous vous êtes connecté via Google, vous ne pouvez pas modifier le mot de passe",
-    "modify": "Modifier"
+    "modify": "Modifier",
+    "referralTitle": "Mon code de parrainage",
+    "referralDescription": "Partagez ce code avec vos amis pour les inviter sur Grouping",
+    "copyCode": "Copier",
+    "codeCopied": "Code copié dans le presse-papiers",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteAccountTitle": "Supprimer définitivement mon compte",
+    "deleteAccountWarning": "Cette action est irréversible. Toutes vos annonces, messages, conversations et données personnelles seront définitivement supprimés.",
+    "deleteAccountConfirmEmail": "Pour confirmer, saisissez votre adresse email",
+    "deleteAccountReason": "Motif (optionnel)",
+    "deleteAccountConfirm": "Confirmer la suppression",
+    "deleteAccountSuccess": "Votre compte a été supprimé avec succès",
+    "deleteAccountEmailMismatch": "L'email saisi ne correspond pas à votre compte",
+    "deleteAccountError": "Erreur lors de la suppression du compte"
   },
   "edit": {
     "title": "Modifier l'annonce",

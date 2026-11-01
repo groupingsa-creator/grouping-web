@@ -1013,7 +1013,7 @@ function Chat() {
           </div>
           <div className='Chat_right_content'>
             <div className='Chat_right_content_inside'>
-              {showWarning && dataAllAnnounces && !openChatClicked && user?.uid !== dataAllAnnounces?.user._id && (
+              {showWarning && (currentUserReceiver?._id || dataAllAnnounces?.user?._id) && user?.uid !== (currentUserReceiver?._id || dataAllAnnounces?.user?._id) && (
                 <div className='Chat_right_content_warning'>
                   <div className='Chat_right_content_warning_text'>
                     <strong>{t('chat.warningTitle')}</strong>

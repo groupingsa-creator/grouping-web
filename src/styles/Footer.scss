@@ -216,6 +216,26 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
         line-height: 1.6;
       }
     }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+      li {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #333;
+        margin-bottom: 6px;
+        @include respond-to(xs) {
+          font-size: 13px;
+        }
+      }
+    }
+    a {
+      color: $color3;
+      text-decoration: underline;
+      &:hover {
+        color: $color1;
+      }
+    }
   }
   &_updated {
     font-size: 13px !important;
@@ -224,6 +244,144 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
     margin-bottom: 16px !important;
     @include respond-to(xs) {
       font-size: 12px !important;
+    }
+  }
+}
+
+.FooterContactModal {
+  &_field {
+    margin-bottom: 16px;
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: $color1;
+      margin-bottom: 6px;
+    }
+  }
+  &_input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    &:focus {
+      border-color: $color3;
+    }
+    &--readonly {
+      background: #f3f4f6;
+      color: $color7;
+      cursor: not-allowed;
+    }
+  }
+  &_textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    min-height: 120px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    &:focus {
+      border-color: $color3;
+    }
+  }
+  &_sendBtn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: $color1;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+    &:hover {
+      background: darken($color1, 8%);
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+  &_error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #ef4444;
+    border-radius: 8px;
+    color: #991b1b;
+    font-size: 13px;
+    button {
+      background: none;
+      border: none;
+      color: #991b1b;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+  }
+  &_login {
+    text-align: center;
+    padding: 30px 0;
+    p {
+      text-align: center !important;
+      font-size: 15px !important;
+      margin-bottom: 20px !important;
+    }
+  }
+  &_loginBtn {
+    padding: 10px 30px;
+    background: $color1;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    &:hover {
+      background: darken($color1, 8%);
+    }
+  }
+  &_success {
+    text-align: center;
+    padding: 30px 0;
+    &_icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #10b981;
+      color: white;
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    h5 {
+      color: $color1 !important;
+      font-size: 18px !important;
+      margin-bottom: 8px !important;
+    }
+    p {
+      text-align: center !important;
+      color: #555 !important;
+      margin-bottom: 20px !important;
     }
   }
 }

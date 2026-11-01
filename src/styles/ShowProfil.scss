@@ -334,6 +334,93 @@ $breakpoint-xxl: 1920px;
                 }
             }
         }
+        &_referral{
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: $radius;
+            box-shadow: $shadow3;
+            max-width: 700px;
+            @include respond-to(xs) { padding: 15px; }
+            &_header{
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 18px;
+                h2{
+                    font-size: 16px;
+                    font-weight: bold;
+                    color: $color1;
+                    margin: 0 0 4px 0;
+                }
+                p{
+                    font-size: 13px;
+                    color: $color7;
+                    margin: 0;
+                }
+            }
+            &_code{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 14px 18px;
+                background: $color10;
+                border-radius: $radius;
+                border: 1px dashed $color1;
+                @include respond-to(xs) {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+                &_value{
+                    font-family: monospace;
+                    font-size: 18px;
+                    font-weight: bold;
+                    color: $color1;
+                    letter-spacing: 2px;
+                    @include respond-to(xs) { text-align: center; }
+                }
+                &_copy{
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 8px 16px;
+                    border: none;
+                    border-radius: 25px;
+                    background: $color1;
+                    color: white;
+                    font-size: 13px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: .3s;
+                    &:hover{ opacity: 0.9; }
+                }
+            }
+        }
+        &_danger{
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+            max-width: 700px;
+            &_btn{
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 20px;
+                border: 1.5px solid #e74c3c;
+                border-radius: 25px;
+                background: white;
+                color: #e74c3c;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: .3s;
+                &:hover{
+                    background: #e74c3c;
+                    color: white;
+                }
+            }
+        }
     }
 
     // Modal
@@ -455,6 +542,24 @@ $breakpoint-xxl: 1920px;
             &:disabled{
                 opacity: 0.5;
                 cursor: not-allowed;
+            }
+            &--danger{
+                background: #e74c3c;
+            }
+        }
+        &_warning{
+            margin: 0 0 18px 0;
+            padding: 12px 14px;
+            background: rgba(231, 76, 60, 0.08);
+            border-left: 3px solid #e74c3c;
+            border-radius: $radius2;
+            font-size: 13px;
+            color: #6c2b22;
+            line-height: 1.5;
+        }
+        &--danger{
+            h3{
+                color: #e74c3c;
             }
         }
     }

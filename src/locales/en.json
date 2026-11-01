@@ -82,7 +82,10 @@
     "confirmCode": "Please confirm the 4-digit code",
     "noCodeReceived": "Didn't receive a code?",
     "resendCode": "Resend the code",
-    "confirmCodeBtn": "Confirm code"
+    "confirmCodeBtn": "Confirm code",
+    "referralCodeOptional": "Referral code (optional)",
+    "referralPlaceholder": "E.g: GRP-AB12CD",
+    "referralInvalid": "Invalid referral code"
   },
   "footer": {
     "about": "About",
@@ -316,7 +319,8 @@
     "sharedContainers": "container shares",
     "startDiscussion": "Start discussion",
     "timeAgo": "{{time}} ago",
-    "transitaire": "Freight Forwarder"
+    "transitaire": "Freight Forwarder",
+    "trackContainer": "Track this container"
   },
   "showService": {
     "sharesOf": "shares of",
@@ -429,12 +433,56 @@
     "suggestion4": "How does Grouping work?"
   },
   "about": {
-    "title": "About Us",
-    "description": "This is the About page."
+    "title": "About Grouping",
+    "missionTitle": "Our mission",
+    "missionText": "Grouping is a digital matchmaking platform that facilitates the sharing of maritime container spaces and airline luggage kilos worldwide. Our goal is to make international shipping more accessible, affordable, and collaborative.",
+    "howTitle": "How does it work?",
+    "howText": "Users with available space in their containers or luggage post ads on Grouping. People looking to ship goods or personal belongings can search these ads, contact advertisers, and arrange sharing directly through our integrated messaging.",
+    "servicesTitle": "Our services",
+    "service1": "Posting and searching sharing ads (airline luggage kilos and maritime container spaces)",
+    "service2": "Real-time integrated messaging between users",
+    "service3": "Maritime container tracking by BL number",
+    "service4": "Real-time notifications (web and mobile)",
+    "service5": "AI assistant to guide users on the platform",
+    "valuesTitle": "Our values",
+    "value1Title": "Accessibility",
+    "value1Text": "Making international shipping within everyone's reach, anywhere in the world.",
+    "value2Title": "Trust",
+    "value2Text": "Ensuring secure exchanges through account verification and ad moderation.",
+    "value3Title": "Collaboration",
+    "value3Text": "Encouraging sharing and mutual support between users to optimize transport costs.",
+    "platformsTitle": "Our platforms",
+    "platformsText": "Grouping is available on the web (groupingpro.com) and on mobile (Android). Both versions are synchronized in real time to offer you the best possible experience."
   },
   "contact": {
     "title": "Contact Us",
-    "description": "This is the Contact page."
+    "introText": "Have a question, suggestion, or need assistance? Our team is available to help you.",
+    "emailTitle": "By email",
+    "emailText": "Send us a message at:",
+    "emailAddress": "contact@groupingpro.com",
+    "subjectsTitle": "Common topics",
+    "subject1": "Login or account creation issues",
+    "subject2": "Questions about an ad or advertiser",
+    "subject3": "Report inappropriate content",
+    "subject4": "Account deletion request",
+    "subject5": "Partnership or business proposal",
+    "responseTitle": "Response time",
+    "responseText": "We strive to respond to all inquiries within 48 business hours.",
+    "assistantTitle": "Grouping Assistant",
+    "assistantText": "For an immediate answer, use our AI assistant available on the homepage. It can guide you through all platform features.",
+    "loginRequired": "Please log in to send us a message.",
+    "fromLabel": "From",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "Enter your message subject",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Type your text here",
+    "sendBtn": "Send",
+    "sending": "Sending...",
+    "fillAllFields": "Please fill in all fields.",
+    "sendError": "An error occurred while sending. Please try again.",
+    "successTitle": "Message sent!",
+    "successText": "Your message has been sent successfully. Our team will get back to you as soon as possible.",
+    "ok": "OK"
   },
   "profil": {
     "title": "My profile",
@@ -458,7 +506,20 @@
     "wrongOldPassword": "Old password is incorrect",
     "passwordChanged": "Password changed successfully",
     "googleInfo": "If you signed in via Google, you cannot change the password",
-    "modify": "Modify"
+    "modify": "Modify",
+    "referralTitle": "My referral code",
+    "referralDescription": "Share this code with your friends to invite them to Grouping",
+    "copyCode": "Copy",
+    "codeCopied": "Code copied to clipboard",
+    "deleteAccount": "Delete my account",
+    "deleteAccountTitle": "Permanently delete my account",
+    "deleteAccountWarning": "This action is irreversible. All your ads, messages, conversations and personal data will be permanently deleted.",
+    "deleteAccountConfirmEmail": "To confirm, enter your email address",
+    "deleteAccountReason": "Reason (optional)",
+    "deleteAccountConfirm": "Confirm deletion",
+    "deleteAccountSuccess": "Your account has been successfully deleted",
+    "deleteAccountEmailMismatch": "The email entered does not match your account",
+    "deleteAccountError": "Error while deleting the account"
   },
   "edit": {
     "title": "Edit announcement",
