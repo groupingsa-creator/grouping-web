@@ -464,3 +464,20 @@ $breakpoint-xxl: 1920px;
       opacity: 1;
     }
 }
+.ShowAnnonce_newAdBtn {
+  margin-left: auto;
+  background: #033e8c;
+  color: #fff !important;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #022c66;
+    color: #fff;
+  }
+}

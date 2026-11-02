@@ -18,6 +18,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
     referralCode: ''
   });
 
@@ -44,7 +45,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const nameRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ- ]{4,}$/;
     const countryCityRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ, -]{4,}$/;
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}$/;
@@ -93,6 +94,20 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
         } else {
           errors[name] = t('auth.passwordComplexity');
         }
+        if (formData.confirmPassword && value !== formData.confirmPassword) {
+          errors.confirmPassword = t('auth.passwordsDontMatch');
+        } else if (errors.confirmPassword) {
+          delete errors.confirmPassword;
+        }
+        break;
+      case 'confirmPassword':
+        if (value === formData.password) {
+          if (!!errors[name]) {
+            delete errors[name];
+          }
+        } else {
+          errors[name] = t('auth.passwordsDontMatch');
+        }
         break;
       default:
         if (!!errors[name]) {
@@ -105,7 +120,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
 
   const validateForm = () => {
     let formErrors = {};
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const nameRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ- ]{4,}$/;
     const countryCityRegex = /^(?! )[A-Za-zÀ-ÖØ-öø-ÿ, -]{4,}$/;
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}$/;
@@ -146,6 +161,12 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
       }
     }
 
+    if (!formData.confirmPassword) {
+      formErrors.confirmPassword = t('auth.confirmPasswordRequired');
+    } else if (formData.confirmPassword !== formData.password) {
+      formErrors.confirmPassword = t('auth.passwordsDontMatch');
+    }
+
     return formErrors;
   };
 
@@ -158,7 +179,28 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
     if (Object.keys(formErrors).length === 0) {
       setIsSubmitting(true);
       try {
-        const { referralCode, ...registerPayload } = formData;
+        const { referralCode, confirmPassword, ...registerPayload } = formData;
+
+        // Vérifier la validité du code de parrainage AVANT de créer le compte
+        if (referralCode && referralCode.trim()) {
+          try {
+            const checkResponse = await fetch(`${process.env.REACT_APP_API_URL}/api/user/checkreferral`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ referralCode: referralCode.trim().toUpperCase() }),
+            });
+            const checkResult = await checkResponse.json();
+            if (!checkResult.valid) {
+              setErrors({ referralCode: t('auth.referralInvalid') });
+              setShowError(t('auth.referralInvalid'));
+              setIsSubmitting(false);
+              return;
+            }
+          } catch {
+            // Si la vérification échoue (réseau), on laisse applyreferral trancher après l'inscription
+          }
+        }
+
         const response = await fetch(`${process.env.REACT_APP_API_URL}/api/user/register`, {
           method: 'POST',
           headers: {
@@ -194,6 +236,7 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
               name: '',
               email: '',
               password: '',
+              confirmPassword: '',
               referralCode: ''
             });
           }
@@ -276,6 +319,21 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
               <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
             </FloatingLabel>
           </Form.Group>
+          <Form.Group className="mb-2" controlId="confirmPassword">
+            <FloatingLabel controlId="floatingInputConfirmPassword" label={t('auth.confirmPassword')}>
+              <span className='form-floating-blueMagic'></span>
+              <Form.Control
+                type={showPassword ? "text" : "password"}
+                placeholder={t('auth.confirmPassword')}
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleInputChange}
+                isInvalid={!!errors.confirmPassword}
+              />
+              <img src={eye2} alt='eye2' onClick={() => setShowPassword(!showPassword)} style={{cursor: 'pointer'}} />
+              <Form.Control.Feedback type="invalid">{errors.confirmPassword}</Form.Control.Feedback>
+            </FloatingLabel>
+          </Form.Group>
           <Form.Group className="mb-2" controlId="referralCode">
             <FloatingLabel controlId="floatingInputReferral" label={t('auth.referralCodeOptional')} className="mb-2">
               <span className='form-floating-blueMagic'></span>
@@ -284,9 +342,18 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
                 placeholder={t('auth.referralPlaceholder')}
                 name="referralCode"
                 value={formData.referralCode}
-                onChange={(e) => setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }))}
+                onChange={(e) => {
+                  setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }));
+                  if (errors.referralCode) {
+                    const next = { ...errors };
+                    delete next.referralCode;
+                    setErrors(next);
+                  }
+                }}
                 maxLength={20}
+                isInvalid={!!errors.referralCode}
               />
+              <Form.Control.Feedback type="invalid">{errors.referralCode}</Form.Control.Feedback>
             </FloatingLabel>
           </Form.Group>
           <Button className='btn_inscrip' type="submit" disabled={isSubmitting}>

@@ -8,6 +8,7 @@ import tofProfil from '../../assets/profile.png';
 import { useTranslation } from 'react-i18next';
 import { getToken } from '../sessionManager';
 import SEO from '../SEO';
+import LegalModals from '../LegalModals';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -43,6 +44,7 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
     const periodLabels = { '24h': t('time.24h'), '1month': t('time.1month'), '3months': t('time.3months'), '6months': t('time.6months') };
     const [selectedPeriod, setSelectedPeriod] = useState('6months');
     const [conversationCount, setConversationCount] = useState(0);
+    const [legalModal, setLegalModal] = useState(null);
 
     const handlePeriodChange = (key) => {
       setSelectedPeriod(key);
@@ -312,7 +314,7 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
                         </svg>
                         <span>{t('show.payment')}</span>
                     </NavLink>
-                    <NavLink className='ShowAnnonce_left_content_item' to='/'>
+                    <NavLink className='ShowAnnonce_left_content_item' to='/profil'>
                         <svg id="Groupe_1714" data-name="Groupe 1714" xmlns="http://www.w3.org/2000/svg" width="22.298" height="22.298" viewBox="0 0 22.298 22.298">
                             <path id="Tracé_891" data-name="Tracé 891" d="M3258.093,1772.023v-4.2h-3.375a8.016,8.016,0,0,0-.791-1.913l2.385-2.385-2.969-2.97-2.385,2.386a8.12,8.12,0,0,0-1.914-.8v-3.369h-4.2v3.369a8.108,8.108,0,0,0-1.913.8l-2.385-2.386-2.97,2.97,2.386,2.385a8,8,0,0,0-.791,1.913h-3.376v4.2h3.376a8,8,0,0,0,.791,1.913l-2.386,2.385,2.97,2.97,2.385-2.386a8.107,8.107,0,0,0,1.913.8v3.37h4.2v-3.37a8.119,8.119,0,0,0,1.914-.8l2.385,2.386,2.969-2.97-2.385-2.385a8.02,8.02,0,0,0,.791-1.913Z" transform="translate(-3235.795 -1758.774)" fill="#033e8c"/>
                             <g id="Groupe_1300" data-name="Groupe 1300" transform="translate(7.433 8.052)">
@@ -329,13 +331,13 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
                             <path id="Tracé_816" data-name="Tracé 816" d="M5.046,0,0,5.042l5.046,5.042" transform="translate(2 2.828)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4"/>
                         </svg>
                     </div>
-                    <div className='ShowAnnonce_left_footer_item'>
+                    <div className='ShowAnnonce_left_footer_item' onClick={() => setLegalModal('terms')} style={{cursor: 'pointer'}}>
                         <span>{t('show.terms')}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="9.875" height="15.741" viewBox="0 0 9.875 15.741">
                             <path id="Tracé_816" data-name="Tracé 816" d="M5.046,0,0,5.042l5.046,5.042" transform="translate(2 2.828)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4"/>
                         </svg>
                     </div>
-                    <div className='ShowAnnonce_left_footer_item'>
+                    <div className='ShowAnnonce_left_footer_item' onClick={() => setLegalModal('legal')} style={{cursor: 'pointer'}}>
                         <span>{t('show.legal')}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="9.875" height="15.741" viewBox="0 0 9.875 15.741">
                             <path id="Tracé_816" data-name="Tracé 816" d="M5.046,0,0,5.042l5.046,5.042" transform="translate(2 2.828)" fill="none" stroke="#033e8c" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4"/>
@@ -423,6 +425,7 @@ function ShowStatistique({setGoogleCon, googleCon, data, dataUser, error, isLoad
                 </div>
             </div>
         </div>
+        <LegalModals show={legalModal} onHide={() => setLegalModal(null)} />
         </>
     )
 }

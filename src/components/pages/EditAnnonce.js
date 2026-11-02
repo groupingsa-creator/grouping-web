@@ -73,27 +73,63 @@ function EditAnnonce() {
         });
     }, [id, token, type, navigate, t]);
 
+    // Bornes de cohérence des champs numériques
+    const MAX_KILOS = 10000;
+    const MAX_PRICE = 10000000;
+
+    const validateFields = () => {
+        if (type === 'kilo') {
+            const kilos = parseInt(kilosCount, 10);
+            if (!Number.isFinite(kilos) || kilos < 1 || kilos > MAX_KILOS) {
+                return t('edit.kilosOutOfRange', { max: MAX_KILOS });
+            }
+            if (kiloPrice) {
+                const price = parseFloat(String(kiloPrice).replace(',', '.'));
+                if (!Number.isFinite(price) || price <= 0 || price > MAX_PRICE) {
+                    return t('edit.priceOutOfRange');
+                }
+            }
+            if (!company.trim()) {
+                return t('edit.companyRequired');
+            }
+        }
+        if (description && !description.trim()) {
+            return t('edit.descriptionNotBlank');
+        }
+        return null;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setSuccess('');
+
+        const validationError = validateFields();
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
         setSaving(true);
 
         try {
-            if (type === 'kilo') {
-                const body = {
-                    _id: id,
-                    kilosCount: parseInt(kilosCount, 10),
-                    kiloPrice: kiloPrice ? kiloPrice.replace(',', '.') : undefined,
-                    devise,
-                    company: DOMPurify.sanitize(company, { ALLOWED_TAGS: [] }),
-                    description: DOMPurify.sanitize(description, { ALLOWED_TAGS: [] }),
-                    dateOfDeparture: new Date(dateOfDeparture).toISOString(),
-                    active: false,
-                    modifyDate: new Date()
-                };
+            if (type === 'kilo' || !file) {
+                // Mise à jour simple (sans fichier) : l'annonce reste active,
+                // c'est bien une modification et non une suppression.
+                const body = { _id: id };
+                if (type === 'kilo') {
+                    body.kilosCount = parseInt(kilosCount, 10);
+                    if (kiloPrice) body.kiloPrice = kiloPrice.replace(',', '.');
+                    body.devise = devise;
+                } else {
+                    body.pieds = pieds;
+                    body.transitaire = DOMPurify.sanitize(transitaire, { ALLOWED_TAGS: [] }).trim();
+                }
+                body.company = DOMPurify.sanitize(company, { ALLOWED_TAGS: [] }).trim();
+                body.description = DOMPurify.sanitize(description, { ALLOWED_TAGS: [] }).trim();
+                body.dateOfDeparture = new Date(dateOfDeparture).toISOString();
 
-                const res = await fetch(`${process.env.REACT_APP_API_URL}/api/annonce/modifierkilo`, {
+                const res = await fetch(`${process.env.REACT_APP_API_URL}/api/annonce/modifierannonce`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -106,23 +142,20 @@ function EditAnnonce() {
                     setSuccess(t('edit.success'));
                     setTimeout(() => navigate('/showAnnonce'), 1500);
                 } else {
-                    setError(t('edit.error'));
+                    setError(result.message || t('edit.error'));
                 }
             } else {
-                // Container - use FormData for file upload
+                // Conteneur avec nouveau fichier BL : repasse par la validation admin
                 const formData = new FormData();
                 formData.append('_id', id);
                 formData.append('pieds', pieds);
-                formData.append('company', DOMPurify.sanitize(company, { ALLOWED_TAGS: [] }));
-                formData.append('transitaire', DOMPurify.sanitize(transitaire, { ALLOWED_TAGS: [] }));
-                formData.append('description', DOMPurify.sanitize(description, { ALLOWED_TAGS: [] }));
+                formData.append('company', DOMPurify.sanitize(company, { ALLOWED_TAGS: [] }).trim());
+                formData.append('transitaire', DOMPurify.sanitize(transitaire, { ALLOWED_TAGS: [] }).trim());
+                formData.append('description', DOMPurify.sanitize(description, { ALLOWED_TAGS: [] }).trim());
                 formData.append('dateOfDeparture', new Date(dateOfDeparture).toISOString());
+                formData.append('file', file);
 
-                if (file) {
-                    formData.append('file', file);
-                }
-
-                const endpoint = file && file.type === 'application/pdf'
+                const endpoint = file.type === 'application/pdf'
                     ? '/api/annonce/modifierannoncepdf'
                     : '/api/annonce/modifierannonceimg';
 
@@ -133,10 +166,10 @@ function EditAnnonce() {
                 });
                 const result = await res.json();
                 if (result.status === 0) {
-                    setSuccess(t('edit.success'));
+                    setSuccess(t('edit.successRevalidation'));
                     setTimeout(() => navigate('/showAnnonce'), 1500);
                 } else {
-                    setError(t('edit.error'));
+                    setError(result.message || t('edit.error'));
                 }
             }
         } catch {
@@ -144,6 +177,10 @@ function EditAnnonce() {
         }
         setSaving(false);
     };
+
+    // Limites du sélecteur de date : d'aujourd'hui à +2 ans
+    const todayStr = new Date().toISOString().split('T')[0];
+    const maxDateStr = new Date(new Date().setFullYear(new Date().getFullYear() + 2)).toISOString().split('T')[0];
 
     if (loading) {
         return (
@@ -179,6 +216,8 @@ function EditAnnonce() {
                         <input
                             type="date"
                             value={dateOfDeparture}
+                            min={todayStr}
+                            max={maxDateStr}
                             onChange={(e) => setDateOfDeparture(e.target.value)}
                             required
                         />
@@ -193,6 +232,7 @@ function EditAnnonce() {
                                     value={kilosCount}
                                     onChange={(e) => setKilosCount(e.target.value)}
                                     min="1"
+                                    max={MAX_KILOS}
                                     required
                                 />
                             </div>

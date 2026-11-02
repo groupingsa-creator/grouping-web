@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
 import CardAnnonceContainer from './CardAnnonceContainer';
 import { useTranslation } from 'react-i18next';
-import { getToken } from './sessionManager';
+import { getToken, getSessionData } from './sessionManager';
 
 function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCard }) {
     const { t, i18n } = useTranslation();
@@ -28,6 +28,10 @@ function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCar
 
     const handleLike = useCallback((id) => {
         if (!token) return;
+        // Un utilisateur ne peut pas liker sa propre annonce
+        const session = getSessionData();
+        const likedItem = (data || []).find(i => i._id === id);
+        if (likedItem && session?.uid && String(likedItem.userId) === String(session.uid)) return;
         fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },

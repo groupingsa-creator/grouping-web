@@ -11,7 +11,7 @@ import './ChatBot.scss';
 // Configurer marked pour des sorties compactes
 marked.setOptions({ breaks: true, gfm: true });
 
-const CHATBOT_URL = 'https://grouping.binaire-backend.tech';
+const CHATBOT_URL = process.env.REACT_APP_CHATBOT_URL || 'https://grouping.binaire-backend.tech';
 const RESPONSE_TIMEOUT = 30000;
 
 function ChatBot() {
@@ -186,6 +186,12 @@ function ChatBot() {
       socket.current.connect();
     }
   };
+
+  // L'assistant est masqué tant que son serveur est injoignable :
+  // on ne présente pas un bouton qui ne fonctionne pas.
+  if (!isConnected && !isOpen) {
+    return null;
+  }
 
   return (
     <div className="ChatBot">

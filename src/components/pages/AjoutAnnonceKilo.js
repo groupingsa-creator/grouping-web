@@ -114,13 +114,23 @@ const AjoutAnnonceKilo = () => {
 
     useEffect(() => {
         if (pays.length > 0 && villes.length > 0) {
-            const mappedPaysVilles = pays.map((p) => ({
+            // Nettoyage de la liste : doublons et entrées invalides ("Inconnu")
+            const seenNames = new Set();
+            const cleanedPays = pays.filter((p) => {
+                const name = (p.name || '').trim();
+                const key = name.toLowerCase();
+                if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
+                seenNames.add(key);
+                return true;
+            });
+
+            const mappedPaysVilles = cleanedPays.map((p) => ({
                 pays: p.name,
                 villes: villes.filter(v => v.country_id === p._id).map(v => v.name)
             }));
             setPaysVilles(mappedPaysVilles);
 
-            const mappedPaysList = pays.map((item, index) => ({ id: index + 1, ville: item.name }));
+            const mappedPaysList = cleanedPays.map((item, index) => ({ id: index + 1, ville: item.name }));
             setPaysList(mappedPaysList);
         }
     }, [pays, villes]);
@@ -199,6 +209,15 @@ const AjoutAnnonceKilo = () => {
         if (!selectedDepartVilleId) newErrors.departVille = t('validation.enterDepartureCity');
         if (!selectedDestPaysId) newErrors.destPays = t('validation.enterDestinationCountry');
         if (!selectedDestVilleId) newErrors.destVille = t('validation.enterDestinationCity');
+        // Même pays autorisé (ex : Marseille → Paris), mais pas la même ville
+        if (
+            selectedDepartPaysId && selectedDestPaysId && selectedDepartVilleId && selectedDestVilleId &&
+            selectedDepartPaysId === selectedDestPaysId &&
+            paysVilles[selectedDepartPaysId - 1]?.villes[selectedDepartVilleId - 1] ===
+            paysVilles[selectedDestPaysId - 1]?.villes[selectedDestVilleId - 1]
+        ) {
+            newErrors.destVille = t('validation.sameCityNotAllowed');
+        }
         return newErrors;
     };
     const validatePage2 = () => {
@@ -210,11 +229,15 @@ const AjoutAnnonceKilo = () => {
             newErrors.kilos = t('validation.enterNumberKilos');
         } else if (!Number.isInteger(Number(kilos)) || Number(kilos) <= 0) {
             newErrors.kilos = t('validation.kilosPositiveInteger');
+        } else if (Number(kilos) > 10000) {
+            newErrors.kilos = t('validation.kilosMaxExceeded');
         }
         if (!price) {
             newErrors.price = t('validation.enterKiloPrice');
         } else if (isNaN(Number(price.replace(',', '.'))) || Number(price.replace(',', '.')) <= 0) {
             newErrors.price = t('validation.pricePositiveNumber');
+        } else if (Number(price.replace(',', '.')) > 10000000) {
+            newErrors.price = t('validation.priceMaxExceeded');
         }
         return newErrors;
     };
@@ -222,16 +245,16 @@ const AjoutAnnonceKilo = () => {
         const newErrors = {};
         const airlineRegex = /^[a-zA-Z0-9\s-'()]+$/;
     
-        if (!airline) {
+        if (!airline || !airline.trim()) {
             newErrors.airline = t('validation.enterAirline');
-        } else if (!airlineRegex.test(airline)) {
+        } else if (!airlineRegex.test(airline.trim())) {
             newErrors.airline = t('validation.airlineSpecialChars');
         }
-    
-        if (!details) {
+
+        if (!details || !details.trim()) {
             newErrors.details = t('validation.enterAdditionalDetails');
         }
-    
+
         return newErrors;
     };
     const handleSuivantClick = (e) => {
@@ -291,26 +314,11 @@ const AjoutAnnonceKilo = () => {
             return;
         }
         setErrors({});
-        //on arrondi la date à la fin du mois
-        const roundToEndOfMonth=(date)=>{
-            // Vérifie si la date est un objet Date, sinon la convertir
-            const validDate = date instanceof Date ? date : new Date(date);
-            
-            const endOfMonthDate = new Date(validDate.getFullYear(), validDate.getMonth() + 1, 0);
-            return endOfMonthDate;
-        }
-        const roundedDate = roundToEndOfMonth(date);
-        const convertToISOString = (date)=> {
-            // Vérifier si 'date' est déjà un objet de type Date
-            const validDate = date instanceof Date ? date : new Date(date);
-            
-            // Arrondir à la fin du mois
-            const endOfMonthDate = roundToEndOfMonth(validDate);
-            
-            // Convertir en chaîne de caractères ISO
-            return endOfMonthDate.toISOString();
-        }
-        //formData.append('dateOfDeparture', convertToISOString(roundedDate));
+        // La date sélectionnée est désormais le jour réel de départ (plus d'arrondi fin de mois)
+        const toDateObject = (d) => (d instanceof Date ? d : (d && typeof d.toDate === 'function' ? d.toDate() : new Date(d)));
+        const departureDate = toDateObject(date);
+        // Fixer à midi pour éviter qu'un fuseau horaire ne fasse reculer la date d'un jour en UTC
+        departureDate.setHours(12, 0, 0, 0);
 
         // Préparer les données à soumettre
         const uid = user.uid;
@@ -319,11 +327,11 @@ const AjoutAnnonceKilo = () => {
             kilosCount: parseInt(kilos, 10), // Convertir en entier
             kiloPrice: kiloPriceValue,
             devise,
-            company: DOMPurify.sanitize(airline, { ALLOWED_TAGS: [] }),
-            description: DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }),
+            company: DOMPurify.sanitize(airline, { ALLOWED_TAGS: [] }).trim(),
+            description: DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }).trim(),
             status: 'kilos',
-            dateOfDeparture: convertToISOString(roundedDate),
-            dateDepart: formatDateLocalized(roundedDate),
+            dateOfDeparture: departureDate.toISOString(),
+            dateDepart: formatDateLocalized(date),
             pays_depart: paysVilles[selectedDepartPaysId - 1].pays,
             startCity: paysVilles[selectedDepartPaysId - 1].villes[selectedDepartVilleId - 1],
             pays_arrivee: paysVilles[selectedDestPaysId - 1].pays,
@@ -404,7 +412,7 @@ const AjoutAnnonceKilo = () => {
                     <div className="AjoutAnnonce_inside_left_form_item">
                         <div className="AjoutAnnonce_inside_left_form_item_i">
                             <SelectDepart
-                                villes={paysList.filter(item => item.id !== selectedDepartPaysId)}
+                                villes={paysList}
                                 onSelect={handleSelectDestPays}
                                 selected={selectedDestPaysId}
                                 labeled={t('form.destinationCountry')}
@@ -430,7 +438,7 @@ const AjoutAnnonceKilo = () => {
                     </div>
                     <div className="AjoutAnnonce_inside_left_form_item">
                         <div className="AjoutAnnonce_inside_left_form_item_i iii">
-                            <SimpleDatePicker handleDateChange={handleDateChange} date={date} />
+                            <SimpleDatePicker handleDateChange={handleDateChange} date={date} dayPicker />
                             {errors.date && <div className="error-message text-danger">{errors.date}</div>}
                         </div>
                     </div>

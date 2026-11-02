@@ -464,3 +464,23 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
 .slick-initialized .slick-slide {
     margin-bottom: 10px;
 }
+
+// Bouton "Plus d'infos" : style explicite, conservé au survol
+// (il perdait toute sa mise en forme avec le :hover par défaut de Bootstrap)
+.inside_content_li_infos3_plus,
+.inside_content_li_infos3_plus.btn {
+    background: #033e8c;
+    color: #fff;
+    border: 1px solid #033e8c;
+    border-radius: 8px;
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background: #022c66;
+        color: #fff;
+        border-color: #022c66;
+        text-decoration: none;
+    }
+}

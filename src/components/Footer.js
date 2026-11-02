@@ -1,5 +1,6 @@
 import React from 'react';
 import { useState, useEffect } from "react";
+import { useNavigate } from 'react-router-dom';
 import SectionConnexion from "./SectionConnexion";
 import SectionTracking from './SectionTracking';
 import Modal from 'react-bootstrap/Modal';
@@ -13,7 +14,10 @@ import { firebaseSignOut } from './firebaseConfig';
 function Footer({data, error}) {
     const { user, setUser } = useUserSession();
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [isCon, setIsCon]= useState(false);
+    const [connexionView, setConnexionView] = useState('connexion');
+    const [logoutMessage, setLogoutMessage] = useState('');
 
     useEffect(() => {
       if (isCon) {
@@ -95,10 +99,27 @@ function Footer({data, error}) {
       try {
         localStorage.clear();
         setUser(null);
+        setLogoutMessage(t('auth.logoutSuccess'));
+        setTimeout(() => setLogoutMessage(''), 4000);
+        navigate('/');
         await firebaseSignOut();
       } catch (error) {
         // Error silenced
       }
+    };
+
+    const handleAddAdClick = () => {
+      if (isCon) {
+        navigate('/ajoutAnnonce');
+      } else {
+        setConnexionView('connexion');
+        handleModalShow();
+      }
+    };
+
+    const handleSignUpClick = () => {
+      setConnexionView('inscription');
+      handleModalShow();
     };
 
   return (
@@ -114,9 +135,9 @@ function Footer({data, error}) {
                     {isCon ?
                         (<span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleSignOut}>{t('nav.logout')}</span>)
                         :
-                        (<span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleModalShow}>{t('footer.signUp')}</span>)
+                        (<span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleSignUpClick}>{t('footer.signUp')}</span>)
                     }
-                        <span className='Footer_inside1_login Footer_inside1_c_span' onClick={handleModalShow}>{t('footer.addAd')}</span>
+                        <span className='Footer_inside1_login Footer_inside1_c_span' onClick={handleAddAdClick}>{t('footer.addAd')}</span>
                         <span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleModalShow2}>{t('footer.onMap')}</span>
                     </div>
                     <div className='Footer_inside1_c'>
@@ -131,8 +152,11 @@ function Footer({data, error}) {
 
             </div>
         </div>
+        {logoutMessage && (
+            <div className='Footer_logoutToast' role='status'>{logoutMessage}</div>
+        )}
         {!isCon &&
-            <SectionConnexion show={modalShow} onHide={handleModalHide}/>
+            <SectionConnexion show={modalShow} onHide={handleModalHide} initialView={connexionView}/>
         }
         <SectionTracking
             show={modalShow2}

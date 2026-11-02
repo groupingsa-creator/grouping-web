@@ -540,12 +540,16 @@ function Chat() {
 
   const sendMessage = (e) => {
     e.preventDefault();
+    // Un utilisateur ne peut pas s'envoyer un message à lui-même
+    if (currentUserReceiver?._id && user?.uid && String(currentUserReceiver._id) === String(user.uid)) {
+      return;
+    }
     //on ajoute le message
     addMessageToUser(
       currentUserReceiver, // ID de l'utilisateur cible
       textareaRef.current.value, // Texte du message
     );
-    textareaRef.current.value = ''; 
+    textareaRef.current.value = '';
   }
 
   const handleKeyPress = (e) => {
@@ -557,6 +561,8 @@ function Chat() {
   // Upload d'un fichier media (image, document, audio)
   const uploadAndSendMedia = async (file, mediaType) => {
     if (!currentUserReceiver || !token || uploading) return;
+    // Un utilisateur ne peut pas s'envoyer un message à lui-même
+    if (user?.uid && String(currentUserReceiver._id) === String(user.uid)) return;
     setUploading(true);
 
     try {

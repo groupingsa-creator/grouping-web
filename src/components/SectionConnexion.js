@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -12,12 +12,23 @@ import useUserSession from './useUserSession';
 import { saveSession } from './sessionManager';
 import { useTranslation } from 'react-i18next';
 
-function SectionConnexion({ googleCon, setGoogleCon, show, onHide }) {
+function SectionConnexion({ googleCon, setGoogleCon, show, onHide, initialView }) {
   const [isConnexionVisible, setIsConnexionVisible] = useState(true);
   const [isInscriptionVisible, setIsInscriptionVisible] = useState(false);
   const [isAuthVisible, setIsAuthVisible] = useState(false);
   const [isForgotPasswordVisible, setIsForgotPasswordVisible] = useState(false);
   const [googleError, setGoogleError] = useState('');
+
+  // À l'ouverture, afficher directement la vue demandée (connexion ou inscription)
+  useEffect(() => {
+    if (show) {
+      const startOnInscription = initialView === 'inscription';
+      setIsConnexionVisible(!startOnInscription);
+      setIsInscriptionVisible(startOnInscription);
+      setIsAuthVisible(false);
+      setIsForgotPasswordVisible(false);
+    }
+  }, [show, initialView]);
 
   const { setUser } = useUserSession();
   const { t } = useTranslation();

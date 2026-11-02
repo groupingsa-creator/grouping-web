@@ -56,31 +56,37 @@ function SectionRecherche1(props) {
     }
 
     useEffect(() => {
-      // Fonction pour supprimer le pays correspondant à la ville donnée
-      const removeCountryByCity = (villesPays, villeToRemove) => {
-        return villesPays.filter(pays =>
-          !pays.villes.includes(villeToRemove.ville)
-        );
-      };
-
-      // Fonction pour supprimer le pays par son nom (mode conteneur)
-      const removeCountryByName = (villesPays, countryToRemove) => {
-        return villesPays.filter(pays => pays.pays !== countryToRemove.ville);
+      // On ne retire plus le pays de départ : un envoi à l'intérieur d'un même
+      // pays (ex : Marseille → Paris) est un cas d'usage valide. Seule la ville
+      // de départ elle-même est exclue des destinations (mode kilos).
+      const removeCityOnly = (villesPays, villeToRemove) => {
+        return villesPays.map(pays => ({
+          ...pays,
+          villes: pays.villes.filter(v => v !== villeToRemove.ville),
+        }));
       };
 
       // Vérifie si les props `pays` et `villes` sont définies et ont des éléments
       if (props.pays.length > 0 && props.villes.length > 0) {
+        // Nettoyage : doublons et entrées invalides ("Inconnu")
+        const seenNames = new Set();
+        const cleanedPays = props.pays.filter((p) => {
+          const name = (p.name || '').trim();
+          const key = name.toLowerCase();
+          if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
+          seenNames.add(key);
+          return true;
+        });
+
         // Créer le tableau des pays avec leurs villes correspondantes
-        let mappedPaysVilles = props.pays.map((p) => ({
+        let mappedPaysVilles = cleanedPays.map((p) => ({
           pays: p.name,
           villes: props.villes.filter(v => v.country_id === p._id).map(v => v.name),
         }));
 
-        // Si une ville de départ est sélectionnée, supprimer le pays correspondant avant de setter
-        if (props.villeDep) {
-          mappedPaysVilles = isConteneur
-            ? removeCountryByName(mappedPaysVilles, props.villeDep)
-            : removeCountryByCity(mappedPaysVilles, props.villeDep);
+        // Si une ville de départ est sélectionnée (mode kilos), exclure uniquement cette ville
+        if (props.villeDep && !isConteneur) {
+          mappedPaysVilles = removeCityOnly(mappedPaysVilles, props.villeDep);
         }
     
         // Met à jour le state `paysVilles` après suppression

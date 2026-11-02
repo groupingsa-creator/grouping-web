@@ -121,12 +121,7 @@ function SectionHeader({ data, error, isLoaded}) {
 
   const handleSubmit1 = (e) => {
     e.preventDefault();
-    // Vérifier si l'utilisateur est connecté avant toute chose
-    if (!user) {
-      setPendingSearch(true);
-      setShowLoginModal(true);
-      return;
-    }
+    // La recherche est ouverte à tous, y compris aux visiteurs non connectés
     // Valider les villes
     if (!selectedVille1 || !selectedVille2 || !selectedDate1) {
       setIsSubmit1(false)
@@ -161,22 +156,22 @@ function SectionHeader({ data, error, isLoaded}) {
 
       if (filteredContainers.length === 0) {
         const token = getToken();
-        if (token) {
-          fetch(`${process.env.REACT_APP_API_URL}/api/search/addsearch`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              startCity: selectedVille1.ville,
-              endCity: selectedVille2.ville,
-              month: searchMonth,
-              year: searchYear,
-              status: 'container',
-            }),
-          }).catch(() => {});
-        }
+        const searchBody = {
+          startCity: selectedVille1.ville,
+          endCity: selectedVille2.ville,
+          month: searchMonth,
+          year: searchYear,
+          status: 'container',
+        };
+        // Les recherches infructueuses sont enregistrées même sans connexion
+        fetch(`${process.env.REACT_APP_API_URL}/api/search/${token ? 'addsearch' : 'addsearchpublic'}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(searchBody),
+        }).catch(() => {});
         setShowNoResultModal(true);
         return;
       }
@@ -193,22 +188,22 @@ function SectionHeader({ data, error, isLoaded}) {
 
       if (filteredKilos.length === 0) {
         const token = getToken();
-        if (token) {
-          fetch(`${process.env.REACT_APP_API_URL}/api/search/addsearch`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              startCity: selectedVille1.ville,
-              endCity: selectedVille2.ville,
-              month: searchMonth,
-              year: searchYear,
-              status: 'kilo',
-            }),
-          }).catch(() => {});
-        }
+        const searchBody = {
+          startCity: selectedVille1.ville,
+          endCity: selectedVille2.ville,
+          month: searchMonth,
+          year: searchYear,
+          status: 'kilo',
+        };
+        // Les recherches infructueuses sont enregistrées même sans connexion
+        fetch(`${process.env.REACT_APP_API_URL}/api/search/${token ? 'addsearch' : 'addsearchpublic'}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(searchBody),
+        }).catch(() => {});
         setShowNoResultModal(true);
         return;
       }

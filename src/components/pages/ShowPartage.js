@@ -179,6 +179,8 @@ function ShowPartage({ data, error, isLoaded, setIsLoaded, setLoading }) {
 
   const handleLike = () => {
     if (!token) return;
+    // Un utilisateur ne peut pas liker sa propre annonce
+    if (item?.userId && user?.uid && String(item.userId) === String(user.uid)) return;
     fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },

@@ -385,3 +385,16 @@ $breakpoint-xxl: 1920px; // Écrans larges (4K)
     }
   }
 }
+.Footer_logoutToast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  z-index: 2000;
+  font-size: 15px;
+}

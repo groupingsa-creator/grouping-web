@@ -39,12 +39,8 @@ function ShowService({ data, error, isLoaded }) {
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language === 'en' ? enUS : fr;
 
-  // Afficher le modal de connexion si l'utilisateur n'est pas connecté
-  useEffect(() => {
-    if (!user) {
-      setShowLoginModal(true);
-    }
-  }, [user]);
+  // La consultation des annonces est ouverte aux visiteurs non connectés :
+  // la connexion n'est demandée que pour les actions (like, contact, etc.)
   
   const [selectedTransport, setSelectedTransport] = useState('Kilos');
   const [selectedVille1, setSelectedVille1] = useState(null);
@@ -173,7 +169,7 @@ function ShowService({ data, error, isLoaded }) {
 
 // Filtrer les annonces en fonction des villes/pays sélectionnés et de la date
 // Pour les conteneurs, on filtre par pays (startCity2.country) au lieu de ville
-const filteredItems = selectedTransport !== 'Kilos'
+const filteredItems = (selectedTransport !== 'Kilos'
   ? data2.containers.filter((item) => {
     return (
       (!selectedVille1 || item.startCity2.country === selectedVille1.ville) &&
@@ -187,7 +183,9 @@ const filteredItems = selectedTransport !== 'Kilos'
       (!selectedVille2 || item.endCity2.name === selectedVille2.ville) &&
       (!selectedDate || format(new Date(item.dateOfDeparture), 'MM/yyyy', { locale: dateLocale }) === format(new Date(selectedDate), 'MM/yyyy', { locale: dateLocale }))
     );
-  });
+  }))
+  // Tri chronologique par date de départ croissante
+  .sort((a, b) => new Date(a.dateOfDeparture) - new Date(b.dateOfDeparture));
 
   // Fetch likes for filtered items
   useEffect(() => {
@@ -204,7 +202,13 @@ const filteredItems = selectedTransport !== 'Kilos'
   }, [filteredItems, token]);
 
   const handleLike = useCallback((id) => {
-    if (!token) return;
+    if (!token) {
+      setShowLoginModal(true);
+      return;
+    }
+    // Un utilisateur ne peut pas liker sa propre annonce
+    const likedItem = [...(data2.kilos || []), ...(data2.containers || [])].find(i => i._id === id);
+    if (likedItem && user?.uid && String(likedItem.userId) === String(user.uid)) return;
     fetch(`${process.env.REACT_APP_API_URL}/api/like/toggle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -217,7 +221,7 @@ const filteredItems = selectedTransport !== 'Kilos'
       }
     })
     .catch(() => {});
-  }, [token]);
+  }, [token, data2, user]);
 
   return (
     <>
@@ -283,9 +287,7 @@ const filteredItems = selectedTransport !== 'Kilos'
                     compareByName={true}
                   />
                   <SelectDepart
-                    villes={villesAE.filter(
-                      (ville) => ville?.id !== selectedVille1  && ville?.ville !== selectedVille1?.ville
-                    )}
+                    villes={villesAE}
                     onSelect={handleSelect2}
                     selected={selectedVille2}
                     labeled={t('form.arrivalCountry')}
@@ -356,7 +358,6 @@ const filteredItems = selectedTransport !== 'Kilos'
         show={showLoginModal}
         onHide={() => {
           setShowLoginModal(false);
-          if (!user) navigate('/');
         }}
       />
     </>

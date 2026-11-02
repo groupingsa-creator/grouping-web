@@ -116,8 +116,9 @@ export default function CardAnnonceContainer({port1, typeCard, nameStartCity, na
                     )}
                 </div>
                 {isOwner && onEdit && (
-                    <div className='inside_content_li_infos4_edit' onClick={(e) => { e.preventDefault(); onEdit(_id); }}>
+                    <div className='inside_content_li_infos4_edit' title={t('show.editAd')} onClick={(e) => { e.preventDefault(); onEdit(_id); }}>
                         <FontAwesomeIcon icon={faEllipsisVertical} />
+                        <span>{t('show.editAd')}</span>
                     </div>
                 )}
             </div>

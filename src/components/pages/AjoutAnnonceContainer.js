@@ -163,13 +163,23 @@ const AjoutAnnonceContainer = () => {
 
     useEffect(() => {
         if (pays.length > 0 && villes.length > 0) {
-            const mappedPaysVilles = pays.map((p) => ({
+            // Nettoyage de la liste : doublons et entrées invalides ("Inconnu")
+            const seenNames = new Set();
+            const cleanedPays = pays.filter((p) => {
+                const name = (p.name || '').trim();
+                const key = name.toLowerCase();
+                if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
+                seenNames.add(key);
+                return true;
+            });
+
+            const mappedPaysVilles = cleanedPays.map((p) => ({
                 pays: p.name,
                 villes: villes.filter(v => v.country_id === p._id).map(v => v.name)
             }));
             setPaysVilles(mappedPaysVilles);
 
-            const mappedPaysList = pays.map((item, index) => ({ id: index + 1, ville: item.name }));
+            const mappedPaysList = cleanedPays.map((item, index) => ({ id: index + 1, ville: item.name }));
             setPaysList(mappedPaysList);
         }
     }, [pays, villes]);
@@ -359,6 +369,14 @@ const AjoutAnnonceContainer = () => {
         else if (departCities.length > 0 && !selectedDepartVilleId) newErrors.departVille = t('validation.enterDepartureCity');
         if (!selectedDestPaysId) newErrors.destPays = t('validation.enterDestinationCountry');
         else if (destCities.length > 0 && !selectedDestVilleId) newErrors.destVille = t('validation.enterDestinationCity');
+        // Même pays autorisé, mais le point de départ et d'arrivée doivent différer
+        if (selectedDepartPaysId && selectedDestPaysId && selectedDepartPaysId === selectedDestPaysId) {
+            const departCity = selectedDepartVilleId ? departCities[selectedDepartVilleId - 1]?.ville : null;
+            const destCity = selectedDestVilleId ? destCities[selectedDestVilleId - 1]?.ville : null;
+            if ((departCity || destCity) ? departCity === destCity : true) {
+                newErrors.destVille = t('validation.sameCityNotAllowed');
+            }
+        }
         return newErrors;
     };
     const validatePage2 = () => {
@@ -380,17 +398,17 @@ const AjoutAnnonceContainer = () => {
         const newErrors = {};
         const companyRegex = /^[a-zA-Z0-9\s-'()]+$/;
 
-        // if (!company) {
-        //     newErrors.company = 'Entrez la compagnie aérienne.';
-        // } else if (!companyRegex.test(company)) {
-        //     newErrors.company = 'Le nom de la compagnie aérienne ne doit pas contenir de caractères spéciaux à l\'exception de - \' ( ).';
-        // }
+        if (!company || !company.trim()) {
+            newErrors.company = t('validation.enterCompany');
+        } else if (!companyRegex.test(company.trim())) {
+            newErrors.company = t('validation.airlineSpecialChars');
+        }
 
-        if (!numeroBL) {
+        if (!numeroBL || !numeroBL.trim()) {
             newErrors.numeroBL = t('validation.enterBLNumber');
         }
 
-        if (!details) {
+        if (!details || !details.trim()) {
             newErrors.details = t('validation.enterAdditionalDetails');
         }
 
@@ -480,29 +498,17 @@ const AjoutAnnonceContainer = () => {
             const destCityName = selectedDestVilleId ? destCities[selectedDestVilleId - 1].ville : destCountryName;
             formData.append('startCity', departCityName);
             formData.append('endCity', destCityName);
-            //on arrondi la date à la fin du mois
-            const roundToEndOfMonth=(date)=>{
-                // Vérifie si la date est un objet Date, sinon la convertir
-                const validDate = date instanceof Date ? date : new Date(date);
-                
-                const endOfMonthDate = new Date(validDate.getFullYear(), validDate.getMonth() + 1, 0);
-                return endOfMonthDate;
-            }
-            const convertToISOString = (date)=> {
-                // Vérifier si 'date' est déjà un objet de type Date
-                const validDate = date instanceof Date ? date : new Date(date);
-                
-                // Arrondir à la fin du mois
-                const endOfMonthDate = roundToEndOfMonth(validDate);
-                
-                // Convertir en chaîne de caractères ISO
-                return endOfMonthDate.toISOString();
-            }
-            formData.append('dateOfDeparture', convertToISOString(date));
+            // La date sélectionnée est désormais le jour réel de départ (plus d'arrondi fin de mois)
+            const toDateObject = (d) => (d instanceof Date ? d : (d && typeof d.toDate === 'function' ? d.toDate() : new Date(d)));
+            const departureDate = toDateObject(date);
+            // Fixer à midi pour éviter qu'un fuseau horaire ne fasse reculer la date d'un jour en UTC
+            departureDate.setHours(12, 0, 0, 0);
+            formData.append('dateOfDeparture', departureDate.toISOString());
             formData.append('pieds', parseInt(taille, 10));
-            formData.append('company', company);
-            formData.append('numeroBL', DOMPurify.sanitize(numeroBL, { ALLOWED_TAGS: [] }));
-            formData.append('description', DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }));
+            formData.append('company', company.trim());
+            formData.append('numeroBL', DOMPurify.sanitize(numeroBL, { ALLOWED_TAGS: [] }).trim());
+            formData.append('bookingReference', DOMPurify.sanitize(numeroBL, { ALLOWED_TAGS: [] }).trim());
+            formData.append('description', DOMPurify.sanitize(details, { ALLOWED_TAGS: [] }).trim());
             formData.append('userId', uid);
             formData.append('status', 'kilos');
             formData.append('dateDepart', formatDateLocalized(date));
@@ -602,7 +608,7 @@ const AjoutAnnonceContainer = () => {
                     <div className="AjoutAnnonce_inside_left_form_item">
                         <div className="AjoutAnnonce_inside_left_form_item_i">
                             <SelectDepart
-                                villes={paysList.filter(item => item.id !== selectedDepartPaysId)}
+                                villes={paysList}
                                 onSelect={handleSelectDestPays}
                                 selected={selectedDestPaysId}
                                 labeled={t('form.destinationCountry')}
@@ -629,7 +635,7 @@ const AjoutAnnonceContainer = () => {
                     </div>
                     <div className="AjoutAnnonce_inside_left_form_item">
                         <div className="AjoutAnnonce_inside_left_form_item_i iii">
-                            <SimpleDatePicker handleDateChange={handleDateChange} date={date} />
+                            <SimpleDatePicker handleDateChange={handleDateChange} date={date} dayPicker />
                             {errors.date && <div className="error-message text-danger">{errors.date}</div>}
                         </div>
                     </div>
