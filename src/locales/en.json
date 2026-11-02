@@ -93,6 +93,7 @@
     "referralCodeOptional": "Referral code (optional)",
     "referralPlaceholder": "E.g: GRP-AB12CD",
     "referralInvalid": "Invalid referral code",
+    "referralApplyFailed": "Your account was created, but the referral code could not be applied. Contact support to benefit from it.",
     "confirmPassword": "Confirm password",
     "confirmPasswordRequired": "Password confirmation is required",
     "passwordsDontMatch": "Passwords do not match",

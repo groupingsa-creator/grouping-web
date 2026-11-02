@@ -8,6 +8,7 @@ import DOMPurify from 'dompurify';
 import dayjs from 'dayjs';
 import { useNavigate, Navigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
+import { buildPaysVilles, toPaysList } from '../../utils/paysVilles';
 
 const AjoutAnnonceKilo = () => {
     const { t, i18n } = useTranslation();
@@ -114,24 +115,9 @@ const AjoutAnnonceKilo = () => {
 
     useEffect(() => {
         if (pays.length > 0 && villes.length > 0) {
-            // Nettoyage de la liste : doublons et entrées invalides ("Inconnu")
-            const seenNames = new Set();
-            const cleanedPays = pays.filter((p) => {
-                const name = (p.name || '').trim();
-                const key = name.toLowerCase();
-                if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
-                seenNames.add(key);
-                return true;
-            });
-
-            const mappedPaysVilles = cleanedPays.map((p) => ({
-                pays: p.name,
-                villes: villes.filter(v => v.country_id === p._id).map(v => v.name)
-            }));
+            const mappedPaysVilles = buildPaysVilles(pays, villes);
             setPaysVilles(mappedPaysVilles);
-
-            const mappedPaysList = cleanedPays.map((item, index) => ({ id: index + 1, ville: item.name }));
-            setPaysList(mappedPaysList);
+            setPaysList(toPaysList(mappedPaysVilles));
         }
     }, [pays, villes]);
 

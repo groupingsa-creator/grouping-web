@@ -214,9 +214,12 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
           if (result.status === 0) {
             setShowError('');
 
-            if (referralCode && referralCode.trim() && result.token) {
-              try {
-                await fetch(`${process.env.REACT_APP_API_URL}/api/user/applyreferral`, {
+            if (referralCode && referralCode.trim()) {
+              // Appliquer le code de parrainage : vérification du résultat,
+              // une nouvelle tentative, puis avertissement si échec définitif.
+              const applyReferral = async () => {
+                if (!result.token) return false;
+                const applyRes = await fetch(`${process.env.REACT_APP_API_URL}/api/user/applyreferral`, {
                   method: 'POST',
                   headers: {
                     'Content-Type': 'application/json',
@@ -224,7 +227,20 @@ function GroupingInscription({ handleClick, handleAuth, handleConnectWithGoole, 
                   },
                   body: JSON.stringify({ referralCode: referralCode.trim().toUpperCase() }),
                 });
-              } catch {}
+                const applyResult = await applyRes.json();
+                return applyRes.ok && applyResult.status === 0;
+              };
+              let applied = false;
+              try { applied = await applyReferral(); } catch {}
+              if (!applied) {
+                try { applied = await applyReferral(); } catch {}
+              }
+              if (!applied) {
+                setShowError(t('auth.referralApplyFailed'));
+                // Laisser le temps de lire l'avertissement avant que la
+                // connexion ne ferme la fenêtre d'inscription.
+                await new Promise((resolve) => setTimeout(resolve, 3500));
+              }
             }
 
             saveSession({ uid: result.user._id, email: result.user.email, name: result.user.name, token: result.token, state: 1 });

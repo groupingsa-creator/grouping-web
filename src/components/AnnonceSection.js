@@ -44,7 +44,7 @@ function AnnonceSection({ title, icon, data, chemin, settings, imageSrc, typeCar
             }
         })
         .catch(() => {});
-    }, [token]);
+    }, [token, data]);
     function getPortByIndex(arr, num) {
       if (arr.length === 0) return null; // Vérifier que le tableau n'est pas vide
       const index = num % arr.length; // Calculer l'index avec le modulo

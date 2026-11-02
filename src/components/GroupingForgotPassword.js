@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
@@ -19,6 +19,11 @@ function GroupingForgotPassword({ handleClick }) {
   const [successMessage, setSuccessMessage] = useState('');
   const [showError, setShowError] = useState('');
   const { t } = useTranslation();
+  const redirectTimer = useRef(null);
+
+  useEffect(() => () => {
+    if (redirectTimer.current) clearTimeout(redirectTimer.current);
+  }, []);
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}$/;
@@ -77,6 +82,37 @@ function GroupingForgotPassword({ handleClick }) {
     }
   };
 
+  // Renvoi du code depuis l'étape 2, sans quitter le formulaire
+  const handleResend = async () => {
+    if (isSubmitting) return;
+    if (!email || !emailRegex.test(email)) {
+      setStep(1);
+      return;
+    }
+    setIsSubmitting(true);
+    setShowError('');
+    setSuccessMessage('');
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/user/gotoemail`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json();
+      if (result.status === 0) {
+        setSuccessMessage(t('auth.resetEmailSent'));
+      } else {
+        setShowError(t('auth.emailNotFound'));
+      }
+    } catch (err) {
+      setShowError(t('auth.connectionError'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Étape 2 : vérification du code et réinitialisation du mot de passe
   const handleResetSubmit = async (e) => {
     e.preventDefault();
@@ -113,7 +149,7 @@ function GroupingForgotPassword({ handleClick }) {
         setCode('');
         setPassword('');
         setConfirmPassword('');
-        setTimeout(() => handleClick(), 2500);
+        redirectTimer.current = setTimeout(() => handleClick(), 2500);
       } else {
         setShowError(result.message || t('auth.codeInvalidOrExpired'));
       }
@@ -206,7 +242,7 @@ function GroupingForgotPassword({ handleClick }) {
             </Button>
           </Form>
           <div className='queryConnexion'>
-            <span className='queryConnexion2' onClick={() => { setStep(1); setShowError(''); setSuccessMessage(''); }}>{t('auth.resendCode')}</span>
+            <span className='queryConnexion2' onClick={handleResend}>{t('auth.resendCode')}</span>
           </div>
         </div>
       )}

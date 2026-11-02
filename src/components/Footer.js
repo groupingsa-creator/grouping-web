@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import SectionConnexion from "./SectionConnexion";
 import SectionTracking from './SectionTracking';
 import Modal from 'react-bootstrap/Modal';
+import LegalModals from './LegalModals';
 import '../styles/Footer.scss';
 import useUserSession from './useUserSession';
 import { getToken } from './sessionManager';
@@ -27,8 +28,7 @@ function Footer({data, error}) {
     }, [user]);
     const [modalShow, setModalShow] = useState(false);
     const [modalShow2, setModalShow2] = useState(false);
-    const [showTerms, setShowTerms] = useState(false);
-    const [showLegal, setShowLegal] = useState(false);
+    const [legalModal, setLegalModal] = useState(null);
     const [showAbout, setShowAbout] = useState(false);
     const [showContact, setShowContact] = useState(false);
     const [contactObject, setContactObject] = useState('');
@@ -68,7 +68,7 @@ function Footer({data, error}) {
                 })
             });
             const data = await res.json();
-            if (data.status === 0 || res.ok) {
+            if (res.ok && data.status === 0) {
                 setContactObject('');
                 setContactMessage('');
                 setContactSuccess(true);
@@ -141,8 +141,8 @@ function Footer({data, error}) {
                         <span  className='Footer_inside1_login Footer_inside1_c_span' onClick={handleModalShow2}>{t('footer.onMap')}</span>
                     </div>
                     <div className='Footer_inside1_c'>
-                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowTerms(true)}>{t('footer.terms')}</span>
-                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setShowLegal(true)}>{t('footer.legal')}</span>
+                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setLegalModal('terms')}>{t('footer.terms')}</span>
+                        <span className='Footer_inside1_c_span Footer_inside1_login' onClick={() => setLegalModal('legal')}>{t('footer.legal')}</span>
                     </div>
 
                 </div>
@@ -163,51 +163,8 @@ function Footer({data, error}) {
             onHide={handleModalHide2}
         />
 
-        {/* Modal Conditions d'utilisation */}
-        <Modal show={showTerms} onHide={() => setShowTerms(false)} size="lg" centered scrollable className="FooterLegalModal">
-          <Modal.Header closeButton>
-            <Modal.Title>{t('footer.terms')}</Modal.Title>
-          </Modal.Header>
-          <Modal.Body className="FooterLegalModal_body">
-            <p className="FooterLegalModal_updated">{t('legal.lastUpdated')}</p>
-
-            <h5>1. {t('legal.terms.acceptTitle')}</h5>
-            <p>{t('legal.terms.acceptText')}</p>
-
-            <h5>2. {t('legal.terms.descriptionTitle')}</h5>
-            <p>{t('legal.terms.descriptionText')}</p>
-
-            <h5>3. {t('legal.terms.accountTitle')}</h5>
-            <p>{t('legal.terms.accountText')}</p>
-
-            <h5>4. {t('legal.terms.adsTitle')}</h5>
-            <p>{t('legal.terms.adsText')}</p>
-
-            <h5>5. {t('legal.terms.responsibilityTitle')}</h5>
-            <p>{t('legal.terms.responsibilityText')}</p>
-
-            <h5>6. {t('legal.terms.messagingTitle')}</h5>
-            <p>{t('legal.terms.messagingText')}</p>
-
-            <h5>7. {t('legal.terms.ipTitle')}</h5>
-            <p>{t('legal.terms.ipText')}</p>
-
-            <h5>8. {t('legal.terms.liabilityTitle')}</h5>
-            <p>{t('legal.terms.liabilityText')}</p>
-
-            <h5>9. {t('legal.terms.terminationTitle')}</h5>
-            <p>{t('legal.terms.terminationText')}</p>
-
-            <h5>10. {t('legal.terms.modificationTitle')}</h5>
-            <p>{t('legal.terms.modificationText')}</p>
-
-            <h5>11. {t('legal.terms.lawTitle')}</h5>
-            <p>{t('legal.terms.lawText')}</p>
-
-            <h5>12. {t('legal.terms.contactTitle')}</h5>
-            <p>{t('legal.terms.contactText')}</p>
-          </Modal.Body>
-        </Modal>
+        {/* Modals Conditions d'utilisation / Mentions légales */}
+        <LegalModals show={legalModal} onHide={() => setLegalModal(null)} />
 
         {/* Modal À propos de Grouping */}
         <Modal show={showAbout} onHide={() => setShowAbout(false)} size="lg" centered scrollable className="FooterLegalModal">
@@ -308,39 +265,6 @@ function Footer({data, error}) {
           </Modal.Body>
         </Modal>
 
-        {/* Modal Mentions légales */}
-        <Modal show={showLegal} onHide={() => setShowLegal(false)} size="lg" centered scrollable className="FooterLegalModal">
-          <Modal.Header closeButton>
-            <Modal.Title>{t('footer.legal')}</Modal.Title>
-          </Modal.Header>
-          <Modal.Body className="FooterLegalModal_body">
-            <p className="FooterLegalModal_updated">{t('legal.lastUpdated')}</p>
-
-            <h5>1. {t('legal.notice.editorTitle')}</h5>
-            <p>{t('legal.notice.editorText')}</p>
-
-            <h5>2. {t('legal.notice.hostingTitle')}</h5>
-            <p>{t('legal.notice.hostingText')}</p>
-
-            <h5>3. {t('legal.notice.dataTitle')}</h5>
-            <p>{t('legal.notice.dataText')}</p>
-
-            <h5>4. {t('legal.notice.cookiesTitle')}</h5>
-            <p>{t('legal.notice.cookiesText')}</p>
-
-            <h5>5. {t('legal.notice.ipTitle')}</h5>
-            <p>{t('legal.notice.ipText')}</p>
-
-            <h5>6. {t('legal.notice.liabilityTitle')}</h5>
-            <p>{t('legal.notice.liabilityText')}</p>
-
-            <h5>7. {t('legal.notice.linksTitle')}</h5>
-            <p>{t('legal.notice.linksText')}</p>
-
-            <h5>8. {t('legal.notice.contactTitle')}</h5>
-            <p>{t('legal.notice.contactText')}</p>
-          </Modal.Body>
-        </Modal>
     </>
   )
 }

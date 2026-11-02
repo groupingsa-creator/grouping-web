@@ -15,6 +15,7 @@ import { useNavigate, Navigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faExclamationTriangle, faEye } from '@fortawesome/free-solid-svg-icons';
+import { buildPaysVilles, toPaysList } from '../../utils/paysVilles';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 Mo
 
@@ -163,24 +164,9 @@ const AjoutAnnonceContainer = () => {
 
     useEffect(() => {
         if (pays.length > 0 && villes.length > 0) {
-            // Nettoyage de la liste : doublons et entrées invalides ("Inconnu")
-            const seenNames = new Set();
-            const cleanedPays = pays.filter((p) => {
-                const name = (p.name || '').trim();
-                const key = name.toLowerCase();
-                if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
-                seenNames.add(key);
-                return true;
-            });
-
-            const mappedPaysVilles = cleanedPays.map((p) => ({
-                pays: p.name,
-                villes: villes.filter(v => v.country_id === p._id).map(v => v.name)
-            }));
+            const mappedPaysVilles = buildPaysVilles(pays, villes);
             setPaysVilles(mappedPaysVilles);
-
-            const mappedPaysList = cleanedPays.map((item, index) => ({ id: index + 1, ville: item.name }));
-            setPaysList(mappedPaysList);
+            setPaysList(toPaysList(mappedPaysVilles));
         }
     }, [pays, villes]);
 
@@ -374,7 +360,13 @@ const AjoutAnnonceContainer = () => {
             const departCity = selectedDepartVilleId ? departCities[selectedDepartVilleId - 1]?.ville : null;
             const destCity = selectedDestVilleId ? destCities[selectedDestVilleId - 1]?.ville : null;
             if ((departCity || destCity) ? departCity === destCity : true) {
-                newErrors.destVille = t('validation.sameCityNotAllowed');
+                // Le champ ville n'est rendu que si le pays a des villes :
+                // sinon, porter l'erreur sur le pays pour qu'elle reste visible.
+                if (destCities.length > 0) {
+                    newErrors.destVille = t('validation.sameCityNotAllowed');
+                } else {
+                    newErrors.destPays = t('validation.sameCityNotAllowed');
+                }
             }
         }
         return newErrors;

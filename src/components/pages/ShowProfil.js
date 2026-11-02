@@ -218,10 +218,14 @@ function ShowProfil({ setGoogleCon }) {
             return;
         }
         setLoadingDelete(true);
+        const token = getToken();
         try {
             const res = await fetch(`${process.env.REACT_APP_API_URL}/api/user/request-deletion`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
                 body: JSON.stringify({
                     email: user.email,
                     fullname: user.name || '',

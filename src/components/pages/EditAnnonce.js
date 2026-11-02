@@ -178,9 +178,21 @@ function EditAnnonce() {
         setSaving(false);
     };
 
-    // Limites du sélecteur de date : d'aujourd'hui à +2 ans
-    const todayStr = new Date().toISOString().split('T')[0];
-    const maxDateStr = new Date(new Date().setFullYear(new Date().getFullYear() + 2)).toISOString().split('T')[0];
+    // Limites du sélecteur de date : d'aujourd'hui (heure locale) à +2 ans.
+    // Si l'annonce a déjà une date passée, on l'accepte comme borne basse
+    // pour ne pas bloquer la modification des autres champs.
+    const toLocalDateStr = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    };
+    const todayStr = toLocalDateStr(new Date());
+    const maxDateStr = toLocalDateStr(new Date(new Date().setFullYear(new Date().getFullYear() + 2)));
+    const originalDateStr = annonce?.dateOfDeparture
+        ? new Date(annonce.dateOfDeparture).toISOString().split('T')[0]
+        : null;
+    const minDateStr = originalDateStr && originalDateStr < todayStr ? originalDateStr : todayStr;
 
     if (loading) {
         return (
@@ -216,7 +228,7 @@ function EditAnnonce() {
                         <input
                             type="date"
                             value={dateOfDeparture}
-                            min={todayStr}
+                            min={minDateStr}
                             max={maxDateStr}
                             onChange={(e) => setDateOfDeparture(e.target.value)}
                             required

@@ -5,6 +5,7 @@ import container from "../assets/container.svg";
 import plane from "../assets/plane.svg";
 import SelectDepart from "./SelectDepart2";
 import { useTranslation } from 'react-i18next';
+import { buildPaysVilles, toPaysList } from '../utils/paysVilles';
 
 const containerStyle = { width: '100%', height: '500px' };
 
@@ -68,39 +69,15 @@ function SectionRecherche1(props) {
 
       // Vérifie si les props `pays` et `villes` sont définies et ont des éléments
       if (props.pays.length > 0 && props.villes.length > 0) {
-        // Nettoyage : doublons et entrées invalides ("Inconnu")
-        const seenNames = new Set();
-        const cleanedPays = props.pays.filter((p) => {
-          const name = (p.name || '').trim();
-          const key = name.toLowerCase();
-          if (!name || key === 'inconnu' || key === 'unknown' || seenNames.has(key)) return false;
-          seenNames.add(key);
-          return true;
-        });
-
-        // Créer le tableau des pays avec leurs villes correspondantes
-        let mappedPaysVilles = cleanedPays.map((p) => ({
-          pays: p.name,
-          villes: props.villes.filter(v => v.country_id === p._id).map(v => v.name),
-        }));
+        let mappedPaysVilles = buildPaysVilles(props.pays, props.villes);
 
         // Si une ville de départ est sélectionnée (mode kilos), exclure uniquement cette ville
         if (props.villeDep && !isConteneur) {
           mappedPaysVilles = removeCityOnly(mappedPaysVilles, props.villeDep);
         }
-    
-        // Met à jour le state `paysVilles` après suppression
+
         setPaysVilles(mappedPaysVilles);
-    
-        // Créer le tableau des pays (après suppression si nécessaire)
-        const mappedPaysList = mappedPaysVilles.map((item, index) => ({
-          id: index + 1,
-          ville: item.pays, // Utiliser `item.pays` car `item.name` a déjà été supprimé dans le filtre
-        }));
-    
-        // Met à jour le state `paysList`
-        setPaysList(mappedPaysList);
-    
+        setPaysList(toPaysList(mappedPaysVilles));
       }
     }, [props.pays, props.villes, props.villeDep]);
     

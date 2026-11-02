@@ -93,6 +93,7 @@
     "referralCodeOptional": "Code de parrainage (optionnel)",
     "referralPlaceholder": "Ex: GRP-AB12CD",
     "referralInvalid": "Code de parrainage invalide",
+    "referralApplyFailed": "Votre compte a été créé, mais le code de parrainage n'a pas pu être appliqué. Contactez le support pour en bénéficier.",
     "confirmPassword": "Confirmez le mot de passe",
     "confirmPasswordRequired": "La confirmation du mot de passe est requise",
     "passwordsDontMatch": "Les mots de passe ne correspondent pas",

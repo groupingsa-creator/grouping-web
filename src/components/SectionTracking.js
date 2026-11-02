@@ -66,6 +66,8 @@ function SectionTracking({ show, onHide, initialBookingRef }) {
         body: JSON.stringify({ carrierBookingReference: ref }),
       });
       if (!response.ok) {
+        setActiveBookingRef('');
+        setSubscriptionStatus(null);
         setStatus('error');
         setErrorMsg(t('tracking.error'));
         return;
@@ -74,13 +76,17 @@ function SectionTracking({ show, onHide, initialBookingRef }) {
       if (data.status === 0 || data.status === 2) {
         setActiveBookingRef(ref);
         setEvents(data.events || []);
-        if (data.subscription?.status) setSubscriptionStatus(data.subscription.status);
+        setSubscriptionStatus(data.subscription?.status || null);
         setStatus((data.events || []).length === 0 ? 'empty' : 'success');
       } else {
+        setActiveBookingRef('');
+        setSubscriptionStatus(null);
         setStatus('error');
         setErrorMsg(data.message || t('tracking.error'));
       }
     } catch {
+      setActiveBookingRef('');
+      setSubscriptionStatus(null);
       setStatus('error');
       setErrorMsg(t('tracking.error'));
     }
